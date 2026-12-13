@@ -2,11 +2,13 @@
 
 ## 离线游览
 
-查看 [GitHub Releases](https://github.com/YunyueLi/Yuanmingyuan/releases)。若某一版附带完整离线站点，在单独目录解压并按该版本给出的摘要核对，然后运行以下命令。将末尾参数换成包含 index.html 的目录。仅打开自己信任的版本。该入口直接服务解压目录，不会覆盖源码。若尚无相应附件，使用[在线版](https://yunyueli.github.io/Yuanmingyuan/)或本仓库的 preview.py。
+下载[网页分支压缩包](https://github.com/YunyueLi/Yuanmingyuan/archive/refs/heads/gh-pages.zip)，解压到源码根目录下的 out 文件夹，保留解压后的 Yuanmingyuan-gh-pages 目录名。在源码根目录运行以下命令。仅打开自己信任的版本。服务只监听本机，按 Ctrl+C 关闭。
 
 ```sh
-python3 -B tools/offline.py ./out/site
+python3 -B tools/offline.py ./out/Yuanmingyuan-gh-pages
 ```
+
+网页分支含压缩后的游览数据、横版影片和 2048 像素照片。运行时不需要下载其他素材。照片和影片为展览用途，许可范围见 [NOTICE.md](NOTICE.md)。源码和烘焙场景均可独立更新。只需测试绘制和行走时，也可直接在主分支运行 `python3 -B preview.py`。
 
 ## 全站前端与运行资源
 

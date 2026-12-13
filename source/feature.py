@@ -50,6 +50,21 @@ def install(base,evening):
     # The Cycles version uses its own physical sky. It does not depend on
     # any generated frame. Change solar angles only at cuts.
     day.world=base.world.copy();day.world.name='圆明园  逐镜天光'
+    keyframes(day,night,cut)
+    for s in (day,night):
+        bpy.context.window.scene=s
+        s.frame_set(s.frame_start)
+        strip=seq.new_scene(s.name,s,1,s.frame_start)
+        assert strip.left_handle==s.frame_start and strip.right_handle==s.frame_end+1
+    sound=seq.new_sound('圆明园  序曲与园声',str(ROOT/'sound/圆明园.flac'),2,1)
+    sound.sound.pack()
+    assert sound.right_handle==2161 and sound.sound.packed_file
+    sound.sound.filepath='//../sound/圆明园.flac'
+    cut['说明']='原景网格、摄影轨和无损声轨。网页成片的调色、文字及实时水法不烘进三维模型。'
+    cut['镜表']='source/premiere.json'
+    bpy.context.window.scene=before
+def keyframes(day,night,cut):
+    """The same camera and solar tracks are used in new builds and reconforms."""
     sky=next((n for n in day.world.node_tree.nodes if n.type=='TEX_SKY'),None)
     frame=1
     for i,row in enumerate(TAKES):
@@ -81,26 +96,42 @@ def install(base,evening):
     assert frame==2161
     for s in (day,night):
         guard(s)
-        bpy.context.window.scene=s
-        s.frame_set(s.frame_start)
-        strip=seq.new_scene(s.name,s,1,s.frame_start)
-        assert strip.left_handle==s.frame_start and strip.right_handle==s.frame_end+1
-    sound=seq.new_sound('圆明园  序曲与园声',str(ROOT/'sound/圆明园.flac'),2,1)
-    sound.sound.pack()
-    assert sound.right_handle==2161 and sound.sound.packed_file
-    sound.sound.filepath='//../sound/圆明园.flac'
-    cut['说明']='原景网格、摄影轨和无损声轨。网页成片的调色、文字及实时水法不烘进三维模型。'
-    cut['镜表']='source/premiere.json'
-    bpy.context.window.scene=before
+
+def reconform():
+    """Replace generated camera actions only. Keep every scene strip and set."""
+    day,night,cut=(bpy.data.scenes[k] for k in (DAY,NIGHT,TITLE))
+    assert len(TAKES)==22 and sum(round(row[1]*24) for row in TAKES)==2160
+    assert sum(round(row[1]*24) for row in TAKES if not row[5])==2040
+    assert day.world!=bpy.data.scenes['万方安和  三园'].world
+    cut.timeline_markers.clear()
+    for s in (day,night):
+        s.timeline_markers.clear()
+        for owner in (s,s.camera,s.camera.data):
+            owner.animation_data_clear()
+    day.world.node_tree.animation_data_clear()
+    keyframes(day,night,cut)
+    verify()
+
 def verify():
     cut=bpy.data.scenes[TITLE]
     assert cut.frame_start==1 and cut.frame_end==2160 and len(cut.timeline_markers)==22
     assert any(t.type=='SOUND' and t.sound.packed_file and t.right_handle==2161 for t in cut.sequence_editor.strips)
     assert sorted((t.left_handle,t.right_handle) for t in cut.sequence_editor.strips if t.type=='SCENE')==[(1,2041),(2041,2161)]
+    day=bpy.data.scenes[DAY]
+    tree=day.world.node_tree
+    sky=next((n for n in tree.nodes if n.type=='TEX_SKY'),None)
+    solar=curves(tree) if sky else {}
     frame=1;delta=0;angle=0
     for row in TAKES:
         s=bpy.data.scenes[NIGHT if row[5] else DAY]
         assert any(m.frame==frame for m in s.timeline_markers)
+        if sky and not row[5] and isinstance(row[7],dict):
+            x,y,z=row[7]['axis']
+            for attr,target in (('sun_elevation',math.atan2(z,math.hypot(x,y))),('sun_rotation',math.atan2(x,y)%(2*math.pi))):
+                f=solar[sky.path_from_id(attr),0]
+                for step in (frame,frame+round(row[1]*24)-1):
+                    assert abs(f.evaluate(step)-target)<.0005,(step,attr,f.evaluate(step),target)
+
         obj=curves(s.camera);data=curves(s.camera.data)
         n=round(row[1]*24)
         for k in range(n):
@@ -128,7 +159,8 @@ if __name__=='__main__':
         install(base,base)
     else:
         base=bpy.data.scenes['万方安和  三园']
-        install(base,bpy.data.scenes['万方安和  上灯'])
+        if os.getenv('RECONFORM')=='1':reconform()
+        else:install(base,bpy.data.scenes['万方安和  上灯'])
         import traveller
         if not bpy.data.scenes.get(traveller.TITLE):traveller.build()
         bpy.context.window.scene=base

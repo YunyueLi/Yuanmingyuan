@@ -16,7 +16,9 @@ class Garden(SimpleHTTPRequestHandler):
         safe=here.is_relative_to(ROOT) and here.is_file() and not any(i.startswith('.') for i in here.relative_to(ROOT).parts)
         if safe:
             sub=here.relative_to(ROOT).parts[0]
-            safe=sub in ('index.html','gallery.html','README.md') or (sub in ('web','gallery','atlas','research','sound','tour','flora') and here.suffix in ('.md','.js','.png','.webp','.jpg','.css','.flac','.ttf','.svg','.mp4','.txt'))
+            rel=here.relative_to(ROOT).parts
+            safe=(rel in (('index.html',),('gallery.html',),('README.md',),('share.jpg',),('gallery','圆明园.en.srt')) or
+                  (len(rel)==2 and sub=='preview' and here.suffix=='.webp') or (sub in ('web','gallery','atlas','research','sound','tour','flora') and here.suffix in ('.md','.js','.png','.webp','.jpg','.css','.flac','.ttf','.svg','.mp4','.txt')))
         if not safe:self.send_error(404);return
         self.remaining=None
         if here.suffix!='.mp4':return super().send_head()

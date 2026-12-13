@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {neighbourhood} from './districts.js'
 import {treeCover} from "./underleaf.js"
 import {sundial} from './sundial.js'
 import {breeze} from './breeze.js'
@@ -121,6 +122,27 @@ function readBookmark(){
  }catch{}
  return null
 }
+let district
+const curtain=$('shutter')
+async function arrive(view,label){
+ const status=setTimeout(()=>{curtain.textContent='正在载入'+label},450)
+ try{
+  await Promise.all([delay(370),district.visit(view)])
+  return true
+ }catch(e){
+  console.warn(e);tell('载入未完成，请再次选择景点')
+  m.active=true;busy=false;curtain.style.opacity=0
+  return false
+ }finally{clearTimeout(status);curtain.textContent=''}
+}
+async function openStudy(){
+ if(district.needs()){
+   busy=true;free();curtain.style.opacity=1
+   if(!await arrive(null,'格物'))return
+   m.active=true;busy=false;curtain.style.opacity=0
+ }
+ study.open()
+}
 async function go(d,run){
  if(busy)return
  if(study.active)study.restore()
@@ -128,9 +150,10 @@ async function go(d,run){
  if(!d)return
  if(manual){action('hide')}
  busy=true;close();free();$('shutter').style.opacity=1
- await delay(370);m.jump(d);if(run)run()
+ if(!await arrive(d.view,d.name))return false
+ m.jump(d);if(run)run()
  history.replaceState(frameSource?{frameSource,away:true}:null,'',location.pathname+'#'+m.id);dirty=true
- await delay(105);$('shutter').style.opacity=0;busy=false
+ await delay(105);$('shutter').style.opacity=0;busy=false;return true
 }
 function note(){
  free()
@@ -189,7 +212,7 @@ async function excursion(id='gate',offset=0){
  let route
  try{route=passage(id,floorAt,offset)}catch(e){console.error(e);tell('本段路面未能衔接');return}
  const d=find(id)
- await go({...d,mode:'walk',view:route.view},()=>{m.trip=route})
+ if(!await go({...d,mode:'walk',view:route.view},()=>{m.trip=route}))return
  tell(route.label+'　拖动环顾　WASD 接手　J 续行')
 }
 $('walkLane').onclick=()=>{const id=$('dispatch').dataset.place;m.trip=null;excursion(id)}
@@ -227,7 +250,7 @@ function photo(){
 function action(id){
  if(!ready||busy)return
  if(m.crossing&&!['pause','hide','sound','full'].includes(id)){tell(m.mode==='boat'?'正在登岸':'正在登舟');return}
- if(id==='object'){if(manual)action('hide');return study.open()}
+ if(id==='object'){if(manual)action('hide');return openStudy()}
  if(id==='pause')return pause()
  if(id==='camera')return photo()
  if(id==='hide'){
@@ -345,12 +368,27 @@ async function boot(){
  const zodiac=waterclock(),spray=fountains(scene,tone,render),sky=heavens(scene,tone),water=pond(scene,tone,quality,store.grids),fog=scene.fog=new T.FogExp2(0xc5d6db,.0025)
  const illuminate=skyLight(sun,ambient,fog,tone);await surfaces()
  loader(scene,tone);resize();window.addEventListener('resize',resize)
- let a=0
+ const params=new URLSearchParams(location.search)
+ const prior=!location.search&&history.state?.frameSource
+ const source=prior?new URLSearchParams(prior):params
+ const mediaEntry=takePosition(source)
+ const saved=!mediaEntry&&params.has('resume')&&readBookmark()
+ const entry=prior&&history.state.away?null:mediaEntry,guided=params.get('walk')
+ const origin=saved?.xyz||entry?.stop.view||(find(guided)||find(location.hash.slice(1))||find('shore')).view
+ const stream=body.hasAttribute('data-stream')&&!params.has('negative')&&!params.has('study')
  const keys=['beds','walk','axis',...['walk_isle','walk_nine','walk_west','walk_jade'].filter((_,i)=>YMY.packs.includes('region'+(i+15))),...(YMY.packs.includes('region20')?['walk_fanghu']:[]),...(YMY.packs.includes('region21')?['walk_moon']:[]),...(YMY.packs.includes('region26')?['walk_qichun']:[]),...(YMY.packs.includes('region30')?['walk_xing']:[]),...(YMY.packs.includes('region35')?['walk_fan']:[]),...(YMY.packs.includes('region36')?['walk_temple']:[]),...YMY.packs.filter(k=>k!=='base')]
- await Promise.all(keys.map(async k=>{
-  await pack(k);a++;$('bar').style.width=5+84*a/keys.length+'%'
-  if(a>3)$('loading').textContent=a<9?'铺开山水，列植林木':'安放梁架与门窗'
- }))
+ district=neighbourhood(keys,pack,m.p,(k,complete)=>{
+   if(!ready)return
+   if(complete)treeCover(store.lists)
+   dirty=true
+ })
+ await district.visit(stream?origin:null,(a,count)=>{
+   if(!document.getElementById('splash')?.classList.contains('failed')){
+     $('bar').style.width=5+84*a/count+'%'
+     const pct=Math.floor(95*a/count)
+     $('loading').textContent='载入园景　'+pct+'%'
+   }
+ })
  treeCover(store.lists)
  const places={fan:'斜堤',eastLake:'扇湖风荷',westLake:'扇面湖',stele:'西岸',temple:'正觉寺',wisdom:'文殊亭',sky:'三园',west:'京西山水',xing:'春雨轩',qGate:'绮春园宫门',yinghui:'迎晖殿',cistern:'锡海',pump:'水车房',shore:'27',hallway:'4',east:'47',bridge:'41',pond:'12',lotus:'6',roof:'2',gate:'大宫门',inner:'出入贤良',hall:'正大光明',throne:'殿内宝座',nine:'奉三无私',ferry:'奉三无私',cross:'奉三无私',three:'奉三无私',fuhai:'蓬岛瑶台',isles:'蓬岛瑶台',isleBridge:'蓬岛瑶台',heaven:'方壶胜境',haven:'引桥',spring:'方壶胜境',heavenUp:'引桥',havenBoat:'方壶胜境',changchun:'海岳开襟',moonBoat:'海岳湖面',moon:'海岳湖面',peak:'海岳开襟',westStair:'海岳开襟',jade:'汀芷',qichun:'鉴碧亭',fountain:'海晏堂',cascade:'大水法',upper:'大水法'}
  const image=new Image();image.alt='';image.className='atlasView';$('dispatch').prepend(image)
@@ -371,17 +409,12 @@ async function boot(){
     jump:async a=>{
       const d=find(a.id)
       if(!d)return
-      await go({...d,name:a.name,view:a.view,mode:a.mode},()=>{timeOfDay(a.light);if(Number.isFinite(a.solar))solar.set(a.solar);locationText(nearby())})
+      if(!await go({...d,name:a.name,view:a.view,mode:a.mode},()=>{timeOfDay(a.light);if(Number.isFinite(a.solar))solar.set(a.solar);locationText(nearby())}))return
       $('ev').value=Number.isFinite(a.ev)?a.ev:0;dirty=true
     }
  })
- const params=new URLSearchParams(location.search)
  let epoch
- // Keep only a validated media reference on this particular history entry.
- // Reloading a later garden stop should not jump back into the source shot.
- const prior=!location.search&&history.state?.frameSource
- const source=prior?new URLSearchParams(prior):params
- const mediaEntry=takePosition(source)
+ // Keep only the validated media reference on this history entry.
  if(mediaEntry){
   const back=$('backToFrame'),screening=menu.querySelector('.screening')
   frameSource=new URLSearchParams([...source].filter(([k])=>['reel','still','t'].includes(k))).toString()
@@ -390,7 +423,6 @@ async function boot(){
   detail.textContent=source.has('reel')?'回看入画时的镜头':'在影像志中鉴赏'
   title.replaceChildren(back.textContent,detail)
  }
- const entry=prior&&history.state.away?null:mediaEntry,guided=params.get('walk')
  const route=!mediaEntry&&Object.hasOwn(lanes,guided)?passage(guided,floorAt):null
  const start=route?{...find(guided),mode:'walk',view:route.view}:entry?.stop||find(location.hash.slice(1))||find('shore')
  m.jump(start)
@@ -407,7 +439,6 @@ async function boot(){
     const eye=m.p.clone()
     entryFocus={eye,pivot:new T.Vector3(...start.view.slice(3,6)),distance:eye.distanceTo(new T.Vector3(...start.view.slice(3,6)))}
  }
- const saved=!mediaEntry&&params.has('resume')&&readBookmark()
  if(saved){
   const {id,xyz,yaw,pitch,fov,mode,light,solarAt,ev,traveller}=saved
   const [x,y,z]=xyz,u=Math.cos(pitch)
@@ -511,8 +542,8 @@ async function boot(){
    // per-frame shadow regeneration while the opening screen leaves.
    transition=0
    first=false;ready=true;$('loading').textContent='入园';$('bar').style.width='100%'
-   setTimeout(()=>{$('splash').classList.add('fade');stage.focus()},140)
-   setTimeout(()=>$('splash').remove(),1500)
+   setTimeout(()=>{$('splash').classList.add('fade');$('splash').inert=true;stage.focus()},140)
+   setTimeout(()=>{$('splash').remove();district.begin()},1500)
    setTimeout(()=>$('clue').classList.add('quiet'),12500)
   }
   if(sampleMotion&&raw<.26&&now*.001-epoch>1.25){measure+=raw;count++}
@@ -596,4 +627,9 @@ async function boot(){
  window.garden={m,go,drawPlate,stats,store,render,cam,scene,floorAt,wet,stops:destinations,action,ready:()=>ready}
  requestAnimationFrame(frame)
 }
-boot().catch(e=>{console.error(e);$('loading').textContent='无法载入　'+e.message})
+$('retryGarden')?.addEventListener('click',e=>{e.preventDefault();location.reload()})
+boot().catch(e=>{
+ console.error(e)
+ $('splash').classList.add('failed')
+ $('loading').textContent=/WebGL/i.test(e.message)?'此浏览器无法开启三维画面':'载入中断，请检查网络后重试'
+})

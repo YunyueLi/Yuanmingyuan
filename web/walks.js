@@ -53,9 +53,20 @@ export function walks(m,freeze,restore,excursion){
   const image=new Image(),n=++ticket
   image.alt='';image.decoding='async'
   const caption=Object.hasOwn(window.photographs,pic)?pic:Object.hasOwn(window.photographs,alt)?alt:'三园'
-  image.onload=()=>{
-   if(ticket!==n)return
-   $('.walkPhoto').replaceChildren(image)
+  image.onload=async()=>{
+   // Decoding can take several frames after load. Retain the old plate
+   // until its replacement has pixels, including when visitors skip rows.
+   try{await image.decode()}catch{if(!image.naturalWidth)return}
+   if(ticket!==n||!el.open)return
+   const wall=$('.walkPhoto'),last=wall.lastElementChild
+   if(last){
+    if(last.src===image.src)return
+    while(wall.firstElementChild!==last)wall.firstElementChild.remove()
+    const clear=()=>{if(wall.lastElementChild===image)last.remove()}
+    image.addEventListener('animationend',clear,{once:true})
+    image.addEventListener('animationcancel',clear,{once:true})
+   }
+   wall.appendChild(image)
    $('.walkCaption').textContent='图　'+caption
   }
   image.src='gallery/'+caption+'.png'

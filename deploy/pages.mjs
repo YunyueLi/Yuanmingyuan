@@ -156,8 +156,24 @@ async function test(){
   await p.waitForFunction(()=>window.garden?.ready()&&garden.m.active,null,{timeout:65000})
   assert.equal(await p.evaluate(()=>garden.m.id),'throne')
   assert.equal(p.url(),base+'index.html#throne')
-  await p.goto(base,{waitUntil:'domcontentloaded'})
-  await p.waitForFunction(()=>!!window.garden,null,{timeout:65000})
+  // Simulate one late district. Its pump and statuary must be ready before
+  // the visitor arrives, while the initial view remains independent of them.
+  let release
+  const valve=new Promise(done=>{release=done})
+  await p.route('**/web/data/region17.js',async r=>{await valve;await r.continue()})
+  try{
+   await p.goto(base,{waitUntil:'domcontentloaded'})
+   await p.waitForFunction(()=>window.garden?.ready(),null,{timeout:65000})
+   assert.equal(await p.evaluate(()=>garden.m.id),'shore')
+   assert(await p.evaluate(()=>Object.keys(garden.store.layers).length<45))
+   await p.evaluate(()=>{window.arrivalTest=garden.go('fountain')})
+   await p.waitForFunction(()=>document.querySelector('#shutter').textContent.includes('海晏堂'))
+   assert.equal(await p.evaluate(()=>garden.m.id),'shore')
+  }finally{release()}
+  assert.equal(await p.evaluate(()=>window.arrivalTest),true)
+  assert.equal(await p.evaluate(()=>garden.m.id),'fountain')
+  assert(await p.evaluate(()=>[17,27,28].every(n=>garden.store.layers['region'+n])))
+  await p.waitForFunction(()=>Object.keys(garden.store.layers).length===45,null,{timeout:65000})
   for(const f of ['web/imprint.css','web/data/world.js','web/ink.ttf','web/game.js','preview/殿内宝座.webp'])assert(seen.has(f),f)
   assert.deepEqual(errors,[])
   console.log('本地子路径验证通过',prefix,'根入口、四部影片、下载及从照片进入行游，共请求',seen.size,'项')

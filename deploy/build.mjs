@@ -30,6 +30,11 @@ function album(s){
  return s
 }
 function page(s,id){
+ if(id==='index.html'){
+  const weights=Object.fromEntries(fs.readdirSync('web/data').filter(n=>/^[a-z0-9_]+\.js$/.test(n))
+    .map(n=>[n.slice(0,-3),fs.statSync('web/data/'+n).size]))
+  s=fix(s,'<body>',"<body data-stream data-weights='"+JSON.stringify(weights)+"'>")
+ }
  if(id==='gallery.html'){
   s=fix(s,/(id="specData".+?class="resolution">)4K/,'$11920 px')
   s=fix(s,'title="保存影片" aria-label="保存影片"','title="保存网页版影片" aria-label="保存网页版影片"')

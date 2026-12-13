@@ -3,7 +3,7 @@
 // Run with the same NODE_PATH as web/return.cjs and the local exhibition server.
 const { chromium }=require('playwright-core'),fs=require('node:fs'),assert=require('node:assert/strict')
 const base='http://127.0.0.1:'+(process.env.PORT||18760)+'/'
-const proof=!!process.env.PROOF, dir='.work/launch/'+(proof?'proof':'final')
+const proof=!!process.env.PROOF, dir=process.env.CAPTURE_DIR||'.work/launch/'+(proof?'proof':'final')
 const take=process.env.TAKE||'', W=1600,H=670
 fs.mkdirSync(dir,{recursive:true})
 function engine(){
@@ -162,7 +162,10 @@ async function run(){
    startAt('paths',9.5)
    if(!p){await newGarden('gate');await key('Escape');await p.evaluate(()=>recordTick(800))}
    await click('[data-page=walks]',10.28,320)
+   await p.locator('.walkPhoto img').last().evaluate(img=>img.decode())
    await until(11.5);await click('.walkRows button:nth-child(4)',12.25,350)
+   await p.waitForFunction(()=>document.querySelector('.walkCaption')?.textContent.includes('方壶胜境'),null,{polling:40})
+   await p.locator('.walkPhoto img').last().evaluate(img=>img.decode())
    await until(13);await click('.walkNodes button:nth-child(2)',13.6)
    await move('.depart',14.45);await until(14.75)
    await release();await p.mouse.click(x,y);alpha=0

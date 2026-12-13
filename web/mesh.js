@@ -5,12 +5,17 @@ import {plantMotion} from './breeze.js'
 import {woodland,copse,spray,willow as willowCrown} from './crowns.js'
 const libs={},waits={}
 export const store={outskirts:[],grids:{},lists:[],boats:[],layers:{}}
-export function pack(key){
+export function pack(key,priority='auto'){
  if(libs[key])return libs[key]
  return libs[key]=new Promise((resolve,reject)=>{
   waits[key]=[resolve,reject]
   const s=document.createElement('script')
-  s.src='web/data/'+key+'.js';s.async=true;s.onerror=()=>reject(Error('缺少场景分区 '+key));s.onload=()=>s.remove()
+  s.src='web/data/'+key+'.js';s.async=true;s.fetchPriority=priority
+  s.onerror=()=>{
+    s.remove();delete libs[key];delete waits[key]
+    reject(Error('缺少场景分区 '+key))
+  }
+  s.onload=()=>s.remove()
   document.head.appendChild(s)
  })
 }
@@ -95,7 +100,7 @@ export function loader(scene,tone){
    const entries=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n)))
    let i=n+4,t=performance.now()
    const take=(type,count)=>{let a=new type(buf,i,count);i=(i+a.byteLength+3)&~3;return a}
-   const layer=store.layers[key]=new T.Group();layer.name=key;scene.add(layer)
+   const layer=new T.Group();layer.name=key
    const crowns=new Map()
    for(const [name,N,indexCount,count,lo,hi,norm] of entries){
     if(['walk','beds','axis'].includes(key)||key.startsWith('walk_')){
@@ -200,7 +205,8 @@ export function loader(scene,tone){
     }
     if(performance.now()-t>10){await yieldFrame();t=performance.now()}
    }
-   waits[key][0](layer)
+   store.layers[key]=layer;scene.add(layer)
+   waits[key][0](layer);delete waits[key]
   }catch(err){console.error(err);waits[key][1](err)}
  }
 }

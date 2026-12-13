@@ -2,11 +2,11 @@
 
 [![蓬岛瑶台夕照](https://yunyueli.github.io/Yuanmingyuan/share.jpg)](https://yunyueli.github.io/Yuanmingyuan/)
 
-[进入三园](https://yunyueli.github.io/Yuanmingyuan/)　[浏览影像](https://yunyueli.github.io/Yuanmingyuan/gallery.html)　[下载与版本](https://github.com/YunyueLi/Yuanmingyuan/releases)
+[进入三园](https://yunyueli.github.io/Yuanmingyuan/)　[浏览影像](https://yunyueli.github.io/Yuanmingyuan/gallery.html)　[下载离线站点](https://github.com/YunyueLi/Yuanmingyuan/archive/refs/heads/gh-pages.zip)
 
 本项目以咸丰十年焚毁前的圆明园、长春园和绮春园为目标，研究建筑、山水和人在园中行走时的视线。模型以万方安和中宇为原点，以米为单位。不同区域的资料密度和制作深度有差异。具体尺度、年代判断与推演范围见 [研究笔记](research/) 和 [地形说明](atlas/README.md)。
 
-这里公开自编程序，包括 Blender 建模、交互漫游、网页渲染、影片摄影、配乐和自动化检查。完整场景依赖外部资料与静态资源。源码仓库可直接运行下列独立样例。完整游览请访问网站或使用相应版本提供的离线包。
+这里公开自编程序，包括 Blender 建模、交互漫游、网页渲染、影片摄影、配乐和自动化检查。完整场景依赖外部资料与静态资源。源码仓库可直接运行下列独立样例。网页离线版含烘焙场景、四部影片与七十张照片。解压方法见[离线游览](INPUTS.md)。
 
 ## 从电影走进园中
 
