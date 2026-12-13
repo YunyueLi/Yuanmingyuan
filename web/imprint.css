@@ -1,0 +1,124 @@
+/* 落款只占用菜单下方和影像志片尺中间的空白。 */
+.imprint{
+  --imprint-gold:#f1d7a1;
+  --imprint-paper:#fff5d9;
+  --imprint-type:"Songti SC",STSong,"Songti TC","Noto Serif CJK SC",SimSun,serif;
+  position:absolute;
+  isolation:isolate;
+  display:flex;
+  align-items:center;
+  width:max-content;
+  gap:clamp(12px,1.04vw,21px);
+  color:var(--imprint-gold);
+  text-shadow:0 1px 4px #020c0f,0 0 8px #031312b0;
+  white-space:nowrap;
+  pointer-events:none;
+}
+.imprint:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0 -18px;
+  background:linear-gradient(90deg,transparent,#08191ad6 12%,#0c1e20d1 83%,transparent);
+  mask-image:linear-gradient(transparent,#000 22%,#000 77%,transparent);
+}
+.imprint a{
+  min-height:44px;
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  font:400 clamp(15px,1.01vw,19px)/1.15 Baskerville,Georgia,var(--imprint-type);
+  letter-spacing:.035em;
+  color:inherit;
+  text-decoration:none;
+  pointer-events:auto;
+  transition:color .21s ease;
+}
+.imprint svg{
+  width:1.4em;
+  height:1.4em;
+  stroke:currentColor;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-width:1.55;
+  transition:transform .23s ease;
+}
+.imprint .imprint-ray{stroke-width:.87;opacity:.76}
+.imprint .imprint-moon svg{width:1.89em;height:1.44em}
+.imprint-moon span{
+  font:400 1.32em/1 "Kaiti SC",STKaiti,BiauKai,KaiTi,"DFKai-SB",var(--imprint-type);
+  letter-spacing:.075em;
+}
+.imprint-moon small{font:.85em/1 var(--imprint-type);letter-spacing:.11em}
+.imprint i{
+  position:relative;
+  width:1px;
+  height:23px;
+  background:linear-gradient(transparent,#eaca8f80 30%,transparent 31% 69%,#eaca8f80 70%,transparent);
+}
+.imprint i:after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:4px;
+  height:4px;
+  border:1px solid #eaca8fb0;
+  transform:translate(-50%,-50%) rotate(45deg);
+}
+.imprint a:after{
+  content:"";
+  position:absolute;
+  inset:auto 0 4px;
+  height:1px;
+  background:linear-gradient(90deg,transparent,currentColor 24%,currentColor 76%,transparent);
+  transform:scaleX(0);
+  transition:transform .2s ease;
+}
+.imprint a:is(:hover,:focus-visible){color:var(--imprint-paper)}
+.imprint a:is(:hover,:focus-visible):after{transform:scaleX(1)}
+.imprint a:is(:hover,:focus-visible) svg{transform:translateY(-1px)}
+.imprint a:focus-visible{outline:1px solid var(--imprint-gold);outline-offset:1px}
+.imprint a:active{color:#dfaf69}
+#pause .imprint{
+  bottom:max(5.1vh,env(safe-area-inset-bottom));
+  left:clamp(36px,9vw,210px);
+}
+#pause .imprint:before{opacity:.54}
+#footer .links{position:relative}
+#footer .imprint{left:50%;transform:translateX(-50%)}
+#footer .imprint a{min-height:44px}
+body:has(:is(#cinema,#inspect,#picker)[open]) .imprint{display:none}
+@media(max-width:900px){
+  .imprint{gap:11px}
+  .imprint a{font-size:14px;gap:6px}
+  .imprint-moon small{display:none}
+}
+@media(max-height:555px) and (orientation:landscape){
+  #pause .imprint{
+    bottom:auto;
+    top:max(3vh,env(safe-area-inset-top));
+    left:max(40vw,calc(6vw + min(40vw,280px) + 22px));
+  }
+  #pause .imprint:before{opacity:1;mask:var(--wash);inset:-4px -22px}
+}
+@media(max-height:630px) and (orientation:landscape),(max-width:739px){
+  #footer .imprint{
+    position:fixed;
+    top:calc(max(env(safe-area-inset-top),8px) + 42px);
+    left:var(--edge);
+    transform:none;
+  }
+  #footer .imprint:before{
+    inset:3px -17px;
+    mask:none;
+    background:linear-gradient(90deg,#0b1b20ad,#0b1b20eb 11%,#0b1b20df 90%,#0b1b20ad);
+    clip-path:polygon(0 20%,7% 12%,4% 9%,36% 6%,58% 10%,79% 5%,99% 13%,95% 21%,99% 25%,98% 40%,100% 57%,97% 61%,99% 86%,92% 83%,94% 93%,48% 91%,33% 96%,9% 91%,2% 95%,4% 83%,0 74%,2% 60%,0 45%,3% 26%);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .imprint a,.imprint a:after,.imprint svg{transition:none}
+}
