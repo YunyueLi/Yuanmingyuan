@@ -14,7 +14,7 @@
 <meta name="twitter:image" content="https://yunyueli.github.io/Yuanmingyuan/share.jpg">
 <meta name="description" content="从大宫门出发，沿水岸去万方安和，再到海晏堂看十二生肖喷水。三园的数字复原仍在进行。">
 </head>
-<body>
+<body data-stream data-weights='{"axis":1418589,"base":896945,"beds":3491993,"boat":393057,"forest":22443043,"gate":3565677,"grove":12396942,"hall":3170257,"inside":3499591,"land":20500429,"life":12444381,"palace":10248831,"region15":9226057,"region16":3603285,"region17":6024877,"region18":927705,"region19":3472421,"region20":12695421,"region21":7593017,"region22":2151857,"region23":580705,"region24":1721281,"region25":2982893,"region26":6347369,"region27":4411993,"region28":1151641,"region29":4067273,"region30":4155665,"region31":4728785,"region32":3275785,"region33":489869,"region34":391765,"region35":2166897,"region36":11820209,"region37":7887133,"walk":549193,"walk_fan":3150585,"walk_fanghu":793444,"walk_isle":164810,"walk_jade":61982,"walk_moon":88734,"walk_nine":1002202,"walk_qichun":2235996,"walk_temple":1246276,"walk_west":1017306,"walk_xing":1359918,"world":57166}'>
 <svg id="motifs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="leaf" viewBox="0 0 36 36"><path d="M18 31C8 30 4 24 3 18c8 0 12 4 15 12 3-8 7-12 15-12-1 6-5 12-15 13ZM16 22C7 18 7 11 8 8c6 2 9 6 10 13 1-7 4-11 10-13 1 3 1 10-8 14M15 13l3-10 3 10M10 32h16"/></symbol>
 <defs>
@@ -129,6 +129,14 @@
 <dialog id="library" aria-label="园志">
 <div id="binding"><b>园志</b><select id="volume" aria-label="选择篇目"></select><button id="bookmark" data-icon="close" aria-label="上一篇"></button><button id="shutBook" aria-label="合卷">×</button></div>
 <article id="leaflet" tabindex="0"></article></dialog>
-<div id="splash"><div class="mark"><svg><use href="#leaf"/></svg><h1>圆明园</h1><span>万 园 之 园</span></div><div class="wait"><div id="bar"></div></div><div id="loading">展开地盘图</div></div>
+<div id="splash"><div class="mark"><svg><use href="#leaf"/></svg><h1>圆明园</h1><span>万 园 之 园</span></div>
+ <img class="frontispiece" src="gallery/圆明园封面.jpg" alt="蓬岛瑶台夕照，圆明园三园数字复原计划" fetchpriority="high">
+ <div class="wait"><div id="bar"></div></div><div id="loading" role="status">展开地盘图</div>
+ <div id="waitingLinks">
+  <a href="gallery.html#premiere"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><path d="M13 10L22 16 13 22Z" fill="currentColor" stroke="none"/></svg>放映短片</a>
+  <a id="retryGarden" href="index.html">重新入园</a>
+  <a href="gallery.html">影像志<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 24L24 8M9 8H24V23"/></svg></a>
+ </div>
+</div>
 <script src="web/plates/index.js"></script><script src="web/surfaces.js"></script><script src="web/data/world.js"></script><script src="web/daylight.js"></script><script src="web/game.js"></script>
 </body></html>
