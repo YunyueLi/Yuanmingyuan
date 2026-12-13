@@ -5,10 +5,74 @@ import {plantMotion} from './breeze.js'
 import {woodland,copse,spray,willow as willowCrown} from './crowns.js'
 const libs={},waits={}
 export const store={outskirts:[],grids:{},lists:[],boats:[],layers:{}}
-export function pack(key,priority='auto'){
+// The online tour and the offline archive share the same data files. Parse
+// the wrapper as data, validate the published digest before use, and retain
+// only the current revision of each pack. A denied cache must not block entry.
+const hashes=JSON.parse(document.body.dataset.hashes||'{}')
+const sizes=JSON.parse(document.body.dataset.weights||'{}')
+const storage=async()=>{
+ try{return await caches.open('yuanmingyuan-geometry-v1')}catch{return null}
+}
+const memory=document.body.hasAttribute('data-hashes')?storage():null
+async function receive(key,priority,onBytes){
+ const file='web/data/'+key+'.js',prefix='window.loadGarden("'+key+'","'
+ const limit=sizes[key],store=await memory
+ let saved
+ try{saved=await store?.match(file)}catch{}
+ for(const pass of [0,1]){
+   const reuse=!pass&&saved?.headers.get('X-Garden-Digest')===hashes[key]
+   const abort=new AbortController()
+   let clock,started=0
+   function guard(){
+     const now=performance.now()
+     if(started&&now-started<2000)return
+     clearTimeout(clock);started=now
+     clock=setTimeout(()=>abort.abort(),75000)
+   }
+   let data,n=0
+   try{
+    guard()
+    const response=reuse?saved:await fetch(file,{cache:pass?'reload':'force-cache',priority,signal:abort.signal})
+    if(!response.ok||!response.body)throw Error('无法读取分区 '+key)
+    const reader=response.body.getReader()
+    data=new Uint8Array(limit)
+    try{
+     while(true){
+       const {done,value}=await reader.read()
+       if(done)break
+       if(n+value.byteLength>limit){await reader.cancel();n=-1;break}
+       data.set(value,n);n+=value.byteLength
+       onBytes?.(n);guard()
+     }
+    }finally{reader.releaseLock()}
+   }catch(error){
+     if(!pass&&(abort.signal.aborted||n>0))continue
+     throw error
+   }finally{clearTimeout(clock)}
+   if(n!==limit)continue
+   const hash=await crypto.subtle.digest('SHA-256',data)
+   const hex=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')
+   if(hex!==hashes[key])continue
+   const text=new TextDecoder().decode(data)
+   if(text.startsWith(prefix)&&text.endsWith('");')){
+    if(store&&!reuse){
+      const verified=new Response(data,{headers:{'X-Garden-Digest':hex}})
+      store.put(file,verified).catch(()=>{})
+    }
+    await window.loadGarden(key,text.slice(prefix.length,-3))
+    return
+   }
+ }
+ throw Error('分区校验未通过 '+key)
+}
+export function pack(key,priority='auto',onBytes){
  if(libs[key])return libs[key]
  return libs[key]=new Promise((resolve,reject)=>{
   waits[key]=[resolve,reject]
+  if(hashes[key]&&globalThis.crypto?.subtle&&location.protocol!=='file:'){
+    receive(key,priority,onBytes).catch(error=>{delete libs[key];delete waits[key];reject(error)})
+    return
+  }
   const s=document.createElement('script')
   s.src='web/data/'+key+'.js';s.async=true;s.fetchPriority=priority
   s.onerror=()=>{

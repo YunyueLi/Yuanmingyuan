@@ -33,7 +33,8 @@ function page(s,id){
  if(id==='index.html'){
   const weights=Object.fromEntries(fs.readdirSync('web/data').filter(n=>/^[a-z0-9_]+\.js$/.test(n))
     .map(n=>[n.slice(0,-3),fs.statSync('web/data/'+n).size]))
-  s=fix(s,'<body>',"<body data-stream data-weights='"+JSON.stringify(weights)+"'>")
+  const hashes=Object.fromEntries(Object.keys(weights).map(k=>[k,digest(bytes('web/data/'+k+'.js'))]))
+  s=fix(s,'<body>',"<body data-stream data-weights='"+JSON.stringify(weights)+"' data-hashes='"+JSON.stringify(hashes)+"'>")
  }
  if(id==='gallery.html'){
   s=fix(s,/(id="specData".+?class="resolution">)4K/,'$11920 px')

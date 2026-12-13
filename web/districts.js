@@ -21,9 +21,9 @@ function distance(key,view){return envelopes.get(key)?.(view)??0}
 export function neighbourhood(keys,load,eye,refresh){
  const missing=new Set(keys),pending=new Map(),deferred=new Set()
  const required=view=>[...missing].filter(k=>!view||view[2]>95||distance(k,view)<214+Math.max(view[2],0)*3)
- function request(key,priority){
+ function request(key,priority,onBytes){
    if(pending.has(key))return pending.get(key)
-   const work=load(key,priority).then(()=>{
+   const work=load(key,priority,onBytes).then(()=>{
      missing.delete(key)
      refresh(key,missing.size===0)
    }).finally(()=>pending.delete(key))
@@ -35,7 +35,17 @@ export function neighbourhood(keys,load,eye,refresh){
    let done=0
    const weights=JSON.parse(document.body.dataset.weights||"{}")
    const total=batch.reduce((t,k)=>t+(weights[k]||1),0)
-   await Promise.all(batch.map(k=>request(k,'high').then(()=>progress?.(done+=weights[k]||1,total))))
+   await Promise.all(batch.map(k=>{
+     const size=weights[k]||1
+     let sent=0
+     function advance(bytes){
+       const next=Math.min(size,bytes)
+       if(!progress||next<=sent)return
+       done+=next-sent;sent=next
+       progress(done,total)
+     }
+     return request(k,'high',progress?n=>advance(n*.975):null).then(()=>advance(size))
+   }))
  }
  async function worker(){
    // Re-evaluate the next destination each time. A map jump bypasses these two

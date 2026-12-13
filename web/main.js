@@ -382,11 +382,14 @@ async function boot(){
    if(complete)treeCover(store.lists)
    dirty=true
  })
+ let shown=-1
  await district.visit(stream?origin:null,(a,count)=>{
    if(!document.getElementById('splash')?.classList.contains('failed')){
-     $('bar').style.width=5+84*a/count+'%'
      const pct=Math.floor(95*a/count)
-     $('loading').textContent='载入园景　'+pct+'%'
+     if(shown===pct)return
+     shown=pct
+     $('bar').style.width=(3+93*a/count)+'%'
+     $('loading').textContent=(pct>=95?'安放镜头　':'载入园景　')+pct+'%'
    }
  })
  treeCover(store.lists)
