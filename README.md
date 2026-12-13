@@ -4,19 +4,19 @@
 
 *Yuanmingyuan is a digital reconstruction of the Old Summer Palace in Blender and WebGL.*
 
-[![蓬岛瑶台夕照](https://yunyueli.github.io/Yuanmingyuan/share.jpg)](https://yunyueli.github.io/Yuanmingyuan/)
+[![蓬岛瑶台夕照](https://yuanmingyuan.ungetsu.net/share.jpg)](https://yuanmingyuan.ungetsu.net/)
 
-[进入三园](https://yunyueli.github.io/Yuanmingyuan/)　[观看正片](https://yunyueli.github.io/Yuanmingyuan/gallery.html#premiere)　[浏览影像](https://yunyueli.github.io/Yuanmingyuan/gallery.html)　[下载离线站点](https://github.com/YunyueLi/Yuanmingyuan/archive/refs/heads/gh-pages.zip)
+[进入三园](https://yuanmingyuan.ungetsu.net/)　[备用入口](https://yunyueli.github.io/Yuanmingyuan/)　[观看正片](https://yuanmingyuan.ungetsu.net/gallery.html#premiere)　[浏览影像](https://yuanmingyuan.ungetsu.net/gallery.html)　[下载离线站点](https://github.com/YunyueLi/Yuanmingyuan/archive/refs/heads/gh-pages.zip)
 
 从大宫门走到正大光明殿，再向北过水，前往九洲清晏。这个项目用 Blender 和 WebGL 重建 1860 年焚毁前的**圆明园、长春园和绮春园**。
 
 ## 从电影走进园中
 
-[在大宫门前暂停](https://yunyueli.github.io/Yuanmingyuan/gallery.html?t=21#premiere)，选 **入画行游**。沿台阶向上走，转身回看宫门前的广场。选 **回到影片**，可继续放映刚才的镜头。影像志里的 70 张照片也可以作为行游起点。
+[在大宫门前暂停](https://yuanmingyuan.ungetsu.net/gallery.html?t=21#premiere)，选 **入画行游**。沿台阶向上走，转身回看宫门前的广场。选 **回到影片**，可继续放映刚才的镜头。影像志里的 70 张照片也可以作为行游起点。
 
-| [万方安和](https://yunyueli.github.io/Yuanmingyuan/#shore) | [海晏堂](https://yunyueli.github.io/Yuanmingyuan/#fountain) | [绮春园宫门](https://yunyueli.github.io/Yuanmingyuan/#qGate) |
+| [万方安和](https://yuanmingyuan.ungetsu.net/#shore) | [海晏堂](https://yuanmingyuan.ungetsu.net/#fountain) | [绮春园宫门](https://yuanmingyuan.ungetsu.net/#qGate) |
 |:---:|:---:|:---:|
-| [![南池柳荫](https://yunyueli.github.io/Yuanmingyuan/web/plates/27.jpg)](https://yunyueli.github.io/Yuanmingyuan/#shore) | [![水法庭院](https://yunyueli.github.io/Yuanmingyuan/web/plates/海晏堂.jpg)](https://yunyueli.github.io/Yuanmingyuan/#fountain) | [![绮春园宫门](https://yunyueli.github.io/Yuanmingyuan/web/plates/绮春园宫门.jpg)](https://yunyueli.github.io/Yuanmingyuan/#qGate) |
+| [![南池柳荫](https://yuanmingyuan.ungetsu.net/web/plates/27.jpg)](https://yuanmingyuan.ungetsu.net/#shore) | [![水法庭院](https://yuanmingyuan.ungetsu.net/web/plates/海晏堂.jpg)](https://yuanmingyuan.ungetsu.net/#fountain) | [![绮春园宫门](https://yuanmingyuan.ungetsu.net/web/plates/绮春园宫门.jpg)](https://yuanmingyuan.ungetsu.net/#qGate) |
 | 沿南池穿过水廊 | 看十二生肖喷水 | 沿月河进入园中 |
 
 建议用支持 WebGL 2 的桌面浏览器横屏游览。

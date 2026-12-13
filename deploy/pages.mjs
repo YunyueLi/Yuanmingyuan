@@ -28,6 +28,7 @@ const changes=(s,old,next)=>{
 }
 function transform(file,s){
  if(file==='README.md'){
+  s=changes(s,'Choose **原图** to save a 3840 × 2160 PNG.','Choose **下载** to save a 2048 × 1152 WebP image.')
   s=changes(s,'照片先载入预览，选“原图”可保存 3840×2160 的 PNG。','网页照片为 2048×1152 的 WebP。选择“下载”可保存同尺寸照片。')
  }
  if(['index.html','gallery.html','README.md'].includes(file))s=changes(s,webBase,address)
