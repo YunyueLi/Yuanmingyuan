@@ -3,7 +3,7 @@
 #walks .walkPhoto,#walks .walkPhoto:after{position:absolute;inset:0}
 #walks .walkPhoto{left:20%;z-index:-1}
 #walks .walkPhoto:after{content:"";background:linear-gradient(to right,#102425 0%,#102425e8 10%,#10242555 31%,transparent 54%),linear-gradient(0deg,#091b1d 1%,#0b1d20eb 22%,#1228277a 41%,transparent 60%),linear-gradient(-109deg,#14282780,transparent 50%)}
-#walks img{width:100%;height:83%;object-fit:cover;object-position:50% 43%;animation:arrivePicture .45s ease-out}
+#walks img{position:absolute;inset:0 auto auto 0;width:100%;height:83%;object-fit:cover;object-position:50% 43%;animation:arrivePicture .45s ease-out}
 @keyframes arrivePicture{from{opacity:.54}to{opacity:1}}
 #walks .x{background:transparent;color:#ffedc3;filter:drop-shadow(0 1px 5px #172623);top:2.5%;right:2.6%;width:46px;height:46px}
 #walks .x svg{width:32px;height:32px}
