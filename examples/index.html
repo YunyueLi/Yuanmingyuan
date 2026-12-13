@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>行人试步 | 圆明园三维研究</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#252c2a;color:#fff8df;font-family:Georgia,"Songti SC",serif;overflow:hidden}
+canvas {display:block;touch-action:none;cursor:grab}
+canvas:active {cursor:grabbing}
+header,footer {position:absolute;left:4vw;text-shadow:0 2px 5px #1b231e;pointer-events:none}
+header {top:6vh}
+h1 {letter-spacing:.25em;font-size:clamp(23px,3vw,44px);margin:0 0 .25em;font-weight:normal}
+small {letter-spacing:.17em}
+footer {bottom:5vh;line-height:2}
+output {font-size:22px;display:block;font-variant-numeric:tabular-nums}
+nav {position:absolute;right:4vw;top:6vh;display:flex;gap:10px}
+button {font:inherit;cursor:pointer;background:#1d2929c9;color:#fff8df;border:1px solid #d5bf8f80;padding:.65em 1em}
+button:hover,button:focus-visible {border-color:#f2deab;background:#443428}
+#alert {padding:2em;position:absolute;top:25vh;max-width:36em}
+</style>
+<header><h1>行人试步</h1><small>圆明园三维研究</small></header>
+<nav><button id="view">转至正面</button><button id="home">归位</button></nav>
+<footer><output id="speed">0.0 m/s</output>W A S D 行走　Shift 奔跑　拖动环视　滚轮推拉</footer>
+<div id="alert" role="status">正在展开衣纹与骨架</div>
+<script type="module" src="demo.js"></script>
+</html>

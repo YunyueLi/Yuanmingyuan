@@ -1,0 +1,16 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+/preview/*
+  Cache-Control: public, max-age=86400
+/web/plates/*
+  Cache-Control: public, max-age=3600
+/web/ink.ttf
+  Cache-Control: public, max-age=604800
+/segments/*
+  Cache-Control: public, max-age=31536000, immutable
+/share.jpg
+  Cache-Control: public, max-age=3600
+/README.md
+  Content-Type: text/plain; charset=utf-8

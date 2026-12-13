@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101919"><meta name="color-scheme" content="dark">
+<title>圆明三园影像志</title>
+<link rel="stylesheet" href="web/album.css">
+<link rel="stylesheet" href="web/imprint.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="arrow" viewBox="0 0 32 32"><path d="m15 6-11 10 11 10M4 16h24"/></symbol>
+<symbol id="chev" viewBox="0 0 32 32"><path d="m21 4-11 12 11 12"/></symbol>
+<symbol id="play" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><path d="m12 9 11 7-11 7Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="stopclock" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><path d="M12.5 10v12m7-12v12" stroke-width="3"/></symbol>
+<symbol id="soundon" viewBox="0 0 32 32"><path d="M4 12h5l7-6v20l-7-6H4zM21 11q4 5 0 10M25 7q8 9 0 18"/></symbol>
+<symbol id="silence" viewBox="0 0 32 32"><path d="M4 12h5l7-6v20l-7-6H4zM21 12l8 8m0-8-8 8"/></symbol>
+<symbol id="corners" viewBox="0 0 32 32"><path d="M4 12V4h8m8 0h8v8m0 8v8h-8m-8 0H4v-8"/></symbol>
+<symbol id="tiles" viewBox="0 0 32 32"><path d="M3 4h10v10H3zM19 4h10v10H19zM3 19h10v10H3zM19 19h10v10H19z"/></symbol>
+<symbol id="close" viewBox="0 0 32 32"><path d="m5 5 22 22M5 27 27 5"/></symbol>
+<symbol id="download" viewBox="0 0 32 32"><path d="M16 2v20l-8-8m8 8 8-8M4 20v8h24v-8"/></symbol>
+<symbol id="time" viewBox="0 0 32 32"><path d="M2 21h28M7 25h18M12 29h8M7 21a9 9 0 0 1 18 0M16 2v5m-10-1 3 4m17-4-3 4M2 13l3 2m25-2-3 2"/></symbol>
+<symbol id="loupe" viewBox="0 0 32 32"><circle cx="13" cy="13" r="10"/><path d="m21 21 8 8M7 13h12M13 7v12"/></symbol>
+<symbol id="moon" viewBox="0 0 32 32"><path d="M16 3a13 13 0 1 0 13 13A10 10 0 0 1 16 3Z"/><path d="M23 1v9m-4-5h8"/></symbol>
+</svg>
+<main>
+ <header class="mast">
+  <a href="index.html?resume" class="return"><svg><use href="#arrow"/></svg>返回行游</a>
+  <h1><span>影像志</span><b>園</b></h1>
+  <a href="#premiere" id="filmLink"><svg><use href="#play"/></svg><span>圆明园</span><small>01′30″</small></a>
+ </header>
+ <button id="view" aria-label="全屏鉴赏当前作品">
+  <img id="preview" alt="" aria-hidden="true"><img id="mainImage" alt="" fetchpriority="high">
+ </button>
+ <div class="wash"></div>
+ <button class="turn left" aria-label="上一幅" data-turn="-1"><svg><use href="#chev"/></svg></button>
+ <button class="turn right" aria-label="下一幅" data-turn="1"><svg><use href="#chev"/></svg></button>
+ <section id="footer">
+  <div class="caption">
+   <div id="credit" aria-live="polite">
+    <p id="where"><span id="gardenName"></span><span id="siteName"></span></p>
+    <h2 id="title"></h2>
+    <p id="description"></p>
+   </div>
+   <div class="actions">
+    <button id="compare" title="切换同一机位的朝暮光景"></button>
+    <a id="enterPhoto" title="从照片的拍摄位置继续行游">入画行游</a>
+    <button id="expand" title="全屏鉴赏（F）"><svg><use href="#corners"/></svg>全屏鉴赏</button>
+   </div>
+  </div>
+  <section class="navigator" aria-label="浏览作品">
+   <div class="links">
+    <button id="all" aria-haspopup="dialog"><svg><use href="#tiles"/></svg>选片</button>
+    <span class="hair"></span>
+    <p id="counter"><span>第 <strong id="currentPhoto"></strong> 幅</span><span id="photoCount"></span></p>
+    <div class="imprint" role="navigation" aria-label="项目与作者">
+      <a class="imprint-star" href="https://github.com/YunyueLi/Yuanmingyuan" target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开 GitHub 项目，可点 Star 收藏" title="前往 GitHub 项目">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 3.88 8.27 9.12 1.08-6.79 6.36L24.1 28 16 23.43 7.9 28l1.89-9.29L3 12.35l9.12-1.08Z"/><path class="imprint-ray" d="m16 4 .1 12.6L3.7 12.52m12.4 4.08 12.14-3.99M16.1 16.6 8.4 27.18m7.7-10.58 7.43 10.42"/></svg>
+        <span>GitHub Star</span>
+      </a>
+      <i aria-hidden="true"></i>
+      <a class="imprint-moon" href="https://ungetsu.net/" target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开雲月个人站" title="雲月个人站">
+        <svg viewBox="0 0 42 32" aria-hidden="true"><path d="M12.1 17.09A11.72 11.72 0 0 1 26.81 3.6a8.8 8.8 0 0 0 9.04 13.94 11.7 11.7 0 0 1-5.19 7.11"/><path d="M2 23.8h5.27C6.48 20.6 9 18 12.96 19a5.48 5.48 0 0 1 10.83 1.3c0 2.59-2.2 4.55-4.3 3.72-1.95-.79-1.36-3.5.54-3.1M11 23.85h3.56m10.59-2.42c2.43-1.02 5.37.24 5.43 3.42h8.59M6.51 27.92h19.08m4.74 0h3.57"/></svg>
+        <span>雲月</span><small>个人站</small>
+      </a>
+    </div>
+    <p id="technical"><span id="lens"></span><span class="resolution">4K</span></p>
+    <a id="original" download title="保存原始 4K PNG"><svg><use href="#download"/></svg><span>原图</span></a>
+   </div>
+   <div class="reel">
+    <button id="leftStrip" aria-label="向前翻动缩略图"><svg><use href="#chev"/></svg></button>
+    <div class="strip" id="strip" aria-label="作品缩略图"></div>
+    <button id="rightStrip" aria-label="向后翻动缩略图"><svg><use href="#chev"/></svg></button>
+   </div>
+  </section>
+ </section>
+</main>
+<dialog id="picker" aria-label="全部作品">
+ <div class="albumhead">
+  <h2>选片</h2><button class="dismiss" aria-label="收起选片"><svg><use href="#close"/></svg></button>
+ </div>
+ <div id="tabs"></div>
+ <div id="grid"></div>
+ <div class="more"><a href="#premiere">项目影片《圆明园》</a><a href="#film">观看《入苑》</a><a href="#springs">短片《听泉》</a><a href="#water">短片《水殿》</a><a href="atlas/guide.png" target="_blank">三园图</a><a href="atlas/section.svg" target="_blank">水殿图</a><a href="README.md" target="_blank">工程说明</a></div>
+</dialog>
+<dialog id="inspect" aria-label="全屏鉴赏">
+ <div id="viewport"><img id="large" alt="" draggable="false"></div>
+ <div class="viewerBar"><span id="fullTitle"><small id="fullNumber"></small><span id="fullName"></span></span><span class="grow"></span><button id="magnify" aria-label="切换原尺寸"><svg><use href="#loupe"/></svg><span>原尺寸</span></button><a id="save" aria-label="下载原图" download><svg><use href="#download"/></svg></a><button class="dismiss" aria-label="退出鉴赏"><svg><use href="#close"/></svg></button></div>
+ <button class="turn left" aria-label="全屏上一幅" data-turn="-1"><svg><use href="#chev"/></svg></button>
+ <button class="turn right" aria-label="全屏下一幅" data-turn="1"><svg><use href="#chev"/></svg></button>
+</dialog>
+<dialog id="cinema" aria-label="影片">
+ <div class="screenHead">
+  <a href="index.html?resume" class="return"><svg><use href="#arrow"/></svg>返回行游</a>
+  <div id="editions"><a href="#premiere">圆明园</a><a href="#film">入苑</a><a href="#water">水殿</a><a href="#springs">听泉</a></div>
+  <button class="dismiss" aria-label="返回影像志">影像志 <svg><use href="#close"/></svg></button>
+ </div>
+ <div class="screen">
+  <video controls playsinline preload="metadata" id="movie" tabindex="-1"></video>
+  <button id="playFilm" hidden><svg><use href="#play"/></svg>放映</button>
+ </div>
+ <div id="filmFoot">
+  <div class="spec">
+   <div class="transport">
+    <button id="toggleFilm" aria-label="放映" title="放映或暂停（空格）"><svg><use href="#play"/></svg></button>
+    <span id="playTime">00:00</span>
+   </div>
+   <div class="seek"><input type="range" min="0" max="2159" step="1" value="0" id="scrub" aria-label="定位到影片帧"></div>
+   <span id="fullTime">01:30</span>
+   <span id="spec">
+    <span id="specData"><span class="filmDetail">实时引擎逐帧拍摄</span><span class="resolution">4K</span><span>24 fps</span><span id="duration"></span></span>
+    <span id="filmError" role="alert" hidden>无法播放，请保存影片后用本机播放器打开。</span>
+   </span>
+   <div id="inspectFrames" role="group" aria-label="逐帧察看" hidden>
+    <button id="earlier" aria-label="上一帧" title="上一帧（逗号键）"><svg><use href="#chev"/></svg></button>
+    <output id="frameNumber" aria-label="影片帧号"></output>
+    <button id="later" aria-label="下一帧" title="下一帧（句号键）"><svg><use href="#chev"/></svg></button>
+   </div><span id="cutName"><small id="cutNumber"></small><span id="cutTitle"></span></span>
+   <div class="filmTools">
+    <button id="enterClip" title="从当前画面的拍摄位置继续行游">入画行游</button>
+    <button id="muteFilm" aria-label="静音" title="静音（M）"><svg><use href="#soundon"/></svg></button>
+    <a id="clip" download title="保存影片" aria-label="保存影片"><svg><use href="#download"/></svg></a>
+    <button id="enlargeFilm" aria-label="全屏放映" title="全屏放映（F）"><svg><use href="#corners"/></svg></button>
+   </div>
+  </div>
+  <div id="cutRail">
+   <button id="priorCuts" aria-label="向前查看镜头"><svg><use href="#chev"/></svg></button>
+   <div id="chapters" aria-label="跳转镜头"></div>
+   <button id="nextCuts" aria-label="向后查看镜头"><svg><use href="#chev"/></svg></button>
+  </div>
+ </div>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<script src="web/plates/index.js"></script>
+<script src="web/album.js"></script>
+</body>
+</html>
