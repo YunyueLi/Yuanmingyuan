@@ -1,5 +1,7 @@
 # 输入、装配与测试
 
+**简体中文** / [English](INPUTS.en.md)
+
 ## 离线游览
 
 下载[网页分支压缩包](https://github.com/YunyueLi/Yuanmingyuan/archive/refs/heads/gh-pages.zip)，解压到源码根目录下的 out 文件夹，保留解压后的 Yuanmingyuan-gh-pages 目录名。在源码根目录运行以下命令。仅打开自己信任的版本。服务只监听本机，按 Ctrl+C 关闭。

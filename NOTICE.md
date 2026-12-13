@@ -1,5 +1,7 @@
 # 使用与分发
 
+**简体中文** / [English](NOTICE.en.md)
+
 Copyright 2026 Yuanmingyuan contributors
 
 本仓库的自编程序及配套构建脚本按 GNU 通用公共许可证第三版或任何后续版本发布。此范围包括 Python、C++、JavaScript、HTML、CSS、着色器、程序化建模逻辑、镜头配置、测试与示例代码。许可证全文见 [LICENSE](LICENSE)。许可标识为 `GPL-3.0-or-later`。

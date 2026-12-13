@@ -1,20 +1,47 @@
 # 圆明园
 
+**简体中文**　/　[English](README.en.md)
+
+*Yuanmingyuan is a digital reconstruction of the Old Summer Palace in Blender and WebGL.*
+
 [![蓬岛瑶台夕照](https://yunyueli.github.io/Yuanmingyuan/share.jpg)](https://yunyueli.github.io/Yuanmingyuan/)
 
-[进入三园](https://yunyueli.github.io/Yuanmingyuan/)　[浏览影像](https://yunyueli.github.io/Yuanmingyuan/gallery.html)　[下载离线站点](https://github.com/YunyueLi/Yuanmingyuan/archive/refs/heads/gh-pages.zip)
+[进入三园](https://yunyueli.github.io/Yuanmingyuan/)　[观看正片](https://yunyueli.github.io/Yuanmingyuan/gallery.html#premiere)　[浏览影像](https://yunyueli.github.io/Yuanmingyuan/gallery.html)　[下载离线站点](https://github.com/YunyueLi/Yuanmingyuan/archive/refs/heads/gh-pages.zip)
 
-本项目以咸丰十年焚毁前的圆明园、长春园和绮春园为目标，研究建筑、山水和人在园中行走时的视线。模型以万方安和中宇为原点，以米为单位。不同区域的资料密度和制作深度有差异。具体尺度、年代判断与推演范围见 [研究笔记](research/) 和 [地形说明](atlas/README.md)。
-
-这里公开自编程序，包括 Blender 建模、交互漫游、网页渲染、影片摄影、配乐和自动化检查。完整场景依赖外部资料与静态资源。源码仓库可直接运行下列独立样例。网页离线版含烘焙场景、四部影片与七十张照片。解压方法见[离线游览](INPUTS.md)。
+从大宫门走到正大光明殿，再向北过水，前往九洲清晏。这个项目用 Blender 和 WebGL 重建 1860 年焚毁前的**圆明园、长春园和绮春园**。
 
 ## 从电影走进园中
 
-打开[影像志](https://yunyueli.github.io/Yuanmingyuan/gallery.html#premiere)，在大宫门或正大光明殿暂停，选“入画行游”。用鼠标拖动视角，按 W、A、S、D 行走，M 查看舆图，P 取景。也可以前往万方安和，沿南池泛舟，调时辰观察水面的倒影。
+[在大宫门前暂停](https://yunyueli.github.io/Yuanmingyuan/gallery.html?t=21#premiere)，选 **入画行游**。沿台阶向上走，转身回看宫门前的广场。选 **回到影片**，可继续放映刚才的镜头。影像志里的 70 张照片也可以作为行游起点。
 
-## 三分钟试用
+| [万方安和](https://yunyueli.github.io/Yuanmingyuan/#shore) | [海晏堂](https://yunyueli.github.io/Yuanmingyuan/#fountain) | [绮春园宫门](https://yunyueli.github.io/Yuanmingyuan/#qGate) |
+|:---:|:---:|:---:|
+| [![南池柳荫](https://yunyueli.github.io/Yuanmingyuan/web/plates/27.jpg)](https://yunyueli.github.io/Yuanmingyuan/#shore) | [![水法庭院](https://yunyueli.github.io/Yuanmingyuan/web/plates/海晏堂.jpg)](https://yunyueli.github.io/Yuanmingyuan/#fountain) | [![绮春园宫门](https://yunyueli.github.io/Yuanmingyuan/web/plates/绮春园宫门.jpg)](https://yunyueli.github.io/Yuanmingyuan/#qGate) |
+| 沿南池穿过水廊 | 看十二生肖喷水 | 沿月河进入园中 |
 
-用 Python 3.10 或更新版本在仓库根目录执行。无需安装依赖或联网。请使用支持 WebGL 2 的桌面浏览器。
+建议用支持 WebGL 2 的桌面浏览器横屏游览。
+
+| 园中操作 | 按键 |
+|---|---|
+| 移动和环顾 | WASD 移动，拖动转向，滚轮调整视角，按住 Shift 加速 |
+| 步行、泛舟、飞行 | 依次为 1、2、3。E 升、Q 降。水边出现提示时按 F 换乘 |
+| 三园舆图 | M 选择景区 |
+| 行游录 | N 选择六条游线，J 引路或续行，移动即可接手 |
+| 观日影 | L 调时辰，T 切换天光 |
+| 格物 | V 近看细部，拖动环视 |
+| 摄影 | P 取景，调整对焦和曝光 |
+
+## 复原依据
+
+万方安和中宇为坐标原点，模型以米为单位。建筑与水系参照图档、绘画与测绘资料。三园部分区域仅有地形和水系，室内陈设、植物与水力机械包含推演。喷泉演示设备可运转时的效果，1860 年的实际运行情况仍待考证。
+
+[示例史料](examples/HISTORY.md)　[研究笔记](research/)　[地形说明](atlas/README.md)
+
+## 本地游览
+
+**完整网页体验。** [离线站点](https://github.com/YunyueLi/Yuanmingyuan/archive/refs/heads/gh-pages.zip)含烘焙场景、四部影片和七十张照片。[离线游览与输入说明](INPUTS.md)列出解压、启动方法和重建主工程所需的外部资料。
+
+**随行镜头示例。** 用 Python 3.10 或更新版本在仓库根目录执行。无需安装依赖或联网。请使用支持 WebGL 2 的桌面浏览器。
 
 ```sh
 python3 -B preview.py
@@ -30,7 +57,7 @@ W A S D 行走，Shift 加速，拖动鼠标转向，滚轮调整视距。按 Ct
 blender -b -t 2 --factory-startup --python-exit-code 1 --python build.py -- bronze
 ```
 
-替换最后一个参数即可切换样例。追加 `--check` 只检查构建，`--render` 同时渲染 1920 × 1080 的预览。建筑样例默认省略题字，可用 YMY_FONT 指定有权使用的中文字体。
+替换最后一个参数即可切换样例。重建同名样例前，先移走已有输出。追加 `--check` 只检查构建，`--render` 同时渲染 1920 × 1080 的预览。建筑样例默认省略题字，可用 YMY_FONT 指定有权使用的中文字体。
 
 |参数|内容|主要源码|
 |---|---|---|
@@ -48,8 +75,8 @@ blender -b -t 2 --factory-startup --python-exit-code 1 --python build.py -- bron
 ## 阅读代码
 
 - [建筑与园林](source/) 和 [植物](flora/) 负责构建可编辑几何。[地形算法](atlas/) 处理测绘输入、地形、剖面和地图。
-- [网页入口](web/main.js) 组织 [地表与行走](web/motion.js)、[分区加载](web/mesh.js)、[水面](web/water.js) 和 [镜头](web/optics.js)。[本地游览](tour/) 包含 Blender 漫游和静态服务。
-- [影片镜头表](source/premiere.json)、[逐帧摄影](web/record.cjs)、[序曲](source/overture.py) 与 [亮点检查](source/spark.cpp) 记录从三维视点到放映的过程。成片和录音另行管理。
+- [网页入口](web/main.js) 组织 [地表与行走](web/motion.js)、[分区加载](web/districts.js)、[网格解码](web/mesh.js)、[水面](web/water.js) 和 [镜头](web/optics.js)。[本地游览](tour/) 包含 Blender 漫游和静态服务。
+- [影片镜头表](source/premiere.json)、[逐帧摄影](web/record.cjs)、[序曲](source/overture.py)、[亮点检查](source/spark.cpp)与[剪辑复核](source/checkfilm.py) 记录从三维视点到放映的过程。成片和录音另行管理。
 
 ## 验证与许可
 
