@@ -1,5 +1,7 @@
 # 行游圆明三园
 
+[简体中文](#行游) / [English](#visiting-yuanmingyuan)
+
 在 https://yunyueli.github.io/Yuanmingyuan/ 打开园子。建议横屏浏览，使用支持 WebGL 2 的浏览器。开场可以选一条游线，也可以自己走。
 
 ## 行游
@@ -29,3 +31,21 @@
 园内水系与园界参考北京清华同衡 2017 年《圆明园考古遗址公园历史桥梁形制研究》中第 28、166、213 页所引分区图。画面为项目复原推演。https://www.yuanmingyuanpark.cn/xs/yjbg/202007/t20200729_4416663.html
 
 本项目的自编程序按 GPL-3.0-or-later 发布。[查看源码、许可与资料范围](https://github.com/YunyueLi/Yuanmingyuan/blob/main/NOTICE.md)。站内影片、声音、图片、烘焙场景与参考图档另依各自权属。
+
+## Visiting Yuanmingyuan
+
+[Start the tour](https://yunyueli.github.io/Yuanmingyuan/) in a desktop browser with WebGL 2. For local use, follow the [offline instructions](https://github.com/YunyueLi/Yuanmingyuan/blob/main/INPUTS.en.md).
+
+Use WASD to move, drag to turn and scroll to zoom. Press 1 to walk, 2 to travel by boat or 3 to fly. C switches the walking camera, M opens the map, N shows the six walks and P opens the camera controls. Press Esc for settings.
+
+Pause the [film](https://yunyueli.github.io/Yuanmingyuan/gallery.html#premiere) and choose **入画行游** to continue at the film camera’s position. The web edition streams at 1920 pixels wide and 24 fps. Choose **下载** to save a 2048 × 1152 WebP image.
+
+The project depicts the three imperial gardens before the fire of 1860. Some areas show terrain and waterways only. Buildings, planting, furnishings and machinery include interpretation. The fountains illustrate how the waterworks could have operated.
+
+### Credits
+
+The scene uses Blender, Three.js and AI-assisted programming. See web/FONT-LICENSE.txt and web/THREE-LICENSE.txt for the font and renderer licences. Original software is available under GPL-3.0-or-later. The films, sound, images, scene data and historical materials have separate rights. See [the full notice](https://github.com/YunyueLi/Yuanmingyuan/blob/main/NOTICE.en.md).
+
+The distant terrain uses cropped and adapted Mapzen Terrain Tiles. SRTM and GMTED2010 data courtesy of the U.S. Geological Survey. ETOPO1 terrain data, NOAA. Landmark checks used [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. Waterways and boundaries draw on the district maps on pages 28, 166 and 213 of the [2017 historical bridge study](https://www.yuanmingyuanpark.cn/xs/yjbg/202007/t20200729_4416663.html).
+
+Music uses VSCO 2 CE and VCSL samples from Versilian Studios. Lake sounds by Dsw4, cicadas by Ngguls. Surface scans from [Poly Haven](https://polyhaven.com/license) under CC0.
