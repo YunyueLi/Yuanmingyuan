@@ -36,9 +36,6 @@ kbd,#clue b{display:inline-block;font:12px/1.15 system-ui,sans-serif;min-width:1
 #hunt{position:absolute;top:calc(var(--edge) + var(--mm) + 32px);left:var(--edge);text-align:left;padding:5px 24px 6px 7px;isolation:isolate}
 #hunt:before{inset:-6px -40% -6px -32%;opacity:.66}#hunt span{font-size:14px;color:#f5da9f;display:flex;align-items:center;gap:7px;letter-spacing:.15em}#hunt span:before{content:'';width:8px;height:8px;transform:rotate(45deg);background:#ebca8e;outline:1px solid #eedcb5;outline-offset:2px}
 #hunt strong{display:block;font-size:18px;letter-spacing:.08em;font-weight:400;padding-left:17px;line-height:1.6}#hunt small{padding-left:17px;font-size:13px;color:#fffae2c9}
-#needle{position:absolute;top:13%;transform:translateX(-50%);font:14px var(--serif);letter-spacing:.1em;color:#f7dfa6;white-space:nowrap}
-#needle:before{content:'';display:block;width:10px;height:10px;transform:rotate(45deg);border:2px solid #ebd297;background:#614b27a1;margin:0 auto 6px}
-#needle:empty{display:none}
 .ways{position:absolute;right:calc(var(--edge) + 22px);bottom:calc(var(--edge) + 29px);display:flex;gap:clamp(20px,2vw,36px);--tile:clamp(40px,3.25vw,60px)}
 .ways button{width:var(--tile);height:var(--tile);position:relative;display:grid;place-items:center;transition:transform .34s,color .38s;isolation:isolate}
 .ways button:before,.ways button:after{content:'';position:absolute;inset:0;transform:rotate(45deg);background:linear-gradient(140deg,#fff9e8,#cdccbd);box-shadow:0 4px 13px #08141463;z-index:-1;transition:all .5s;border:1px solid #fff9e7}

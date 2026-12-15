@@ -279,3 +279,131 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
  #cinema #editions{gap:2.7vw}#cinema .screenHead #editions a{font-size:2.9vw}
 }
 @media(max-height:640px){#cinema .screenHead{height:44px}#filmFoot{padding:0 var(--edge)}#filmFoot .spec{height:36px}#cutRail>button,#cinema #chapters button{min-height:30px}}
+
+/* 影像志与行游共用朱印和细金线。保留影片、逐帧定位和选片轨道的原尺寸。 */
+@media (orientation:landscape){
+ :root{--paper:#fcf6e8;--gold:#e9ca91;--line:#e4d3ab4c;--dark:#091414;--shadow:0 1px 2px #06120fdb,0 2px 10px #04100fb0}
+ .wash{background:linear-gradient(180deg,#091210a8,transparent 16%,transparent 48%,#05100f93 73%,#071311f5 99%),radial-gradient(ellipse 66% 43% at 0 90%,#071614a6,transparent 88%)}
+ .mast h1{letter-spacing:.14em}
+ .mast h1:before,.mast h1:after{width:clamp(32px,5vw,94px);opacity:.65}
+ .mast h1 b{background:#913928;outline-color:#913928;transform:rotate(-2deg)}
+ #filmLink{color:#fff2d2}
+ #filmLink:before{background:linear-gradient(90deg,transparent,#efd49b,transparent);clip-path:none;mask:none;inset:auto 0 0;height:1px;opacity:.5}
+ #filmLink:is(:hover,:focus-visible):before{opacity:1}
+ #filmLink:is(:hover,:focus-visible){color:#ffe0a3}
+ #filmLink svg{stroke-width:1.4}
+ .turn:before,.turn:hover:before{inset:0 -30%;background:radial-gradient(ellipse closest-side,#08161555,transparent);border:0;transform:none;pointer-events:none}
+ .turn:is(:hover,:focus-visible):before{background:radial-gradient(ellipse closest-side,#08161591,transparent)}
+ .turn svg{width:clamp(25px,2.1vw,36px);height:auto;filter:drop-shadow(0 1px 3px #061312)}
+ #where{gap:1em;font-size:clamp(14px,1vw,19px);letter-spacing:.21em}
+ #gardenName{border:0;background:none;padding:0;display:inline-flex;align-items:center;gap:.85em;font-size:inherit}
+ #gardenName:after{content:"";width:2.65em;height:1px;background:linear-gradient(90deg,#ead4a3,#ead4a345)}
+ #siteName{color:#fbf0da}
+ #title{letter-spacing:.095em;font-size:clamp(37px,min(5.8vw,6.7vh),92px)}
+ #description{color:#f5eedf;letter-spacing:.052em}
+ #enterPhoto:before,#enterClip:before{width:1.35em;height:.96em;transform:none;outline:0;border:0;background:currentColor;clip-path:polygon(0 48%,79% 47%,53% 7%,64% 8%,100% 51%,64% 93%,53% 94%,79% 56%,0 56%)}
+ .links{border-image:linear-gradient(90deg,#ebd39f5e,#ebd39f33 68%,#ebd39f5e) 1}
+ .thumb{opacity:.71}
+ .thumb:after{border-color:#e7d3a528}
+ .thumb[aria-current]:after{inset:-3px;border-color:#efd4a4;box-shadow:none}
+ .thumb[aria-current]:before{transform:translateX(-50%);left:50%;top:auto;bottom:-4px;width:42%;height:3px;background:#f1d398}
+ #picker[open]{background:radial-gradient(ellipse at 19% -15%,#223331,#0f1d1c 58%,#0a1415)}
+ #tabs button{letter-spacing:.12em}
+ #tabs button[aria-pressed=true]{color:#ffe2ac}
+ #grid button span{letter-spacing:.11em}
+ #grid button[aria-current] small{background:#923928;color:#fff0d0;padding:.03em .3em}
+ #grid button[aria-current] img{outline-color:#f1d49f}
+ #grid button:focus-visible,.thumb:focus-visible{outline-offset:2px}
+ #cinema[open]{background:#050909}
+ #cinema .screenHead #editions a{font-size:clamp(24px,1.94vw,38px);letter-spacing:.145em}
+ #cinema #editions a[aria-pressed=false]{opacity:.76}
+ #cinema #editions a[aria-pressed=false]:is(:hover,:focus-visible){opacity:1}
+ #cinema #editions a[aria-pressed=true]{color:#f4d699}
+ #cinema #editions a[aria-pressed=true]:after{height:2px;inset:100% 9% auto 0;background:linear-gradient(90deg,transparent,#edd19b 25% 75%,transparent)}
+ #cinema #editions:after,#cinema #editions:before{opacity:.5}
+ #cinema #chapters button:after{box-shadow:none;height:2px}
+ #cinema #chapters button[aria-current]:before{background:#caad745c}
+ #cinema #chapters button[aria-current]{color:#f5d79d}
+ #cinema.watching:has(:focus-visible) .screenHead,#cinema.watching:has(:focus-visible) #filmFoot{opacity:1}
+ #cinema #scrub{--track:linear-gradient(to right,#e2c487 var(--at),#decea34f var(--at))}
+ #cinema #scrub:focus-visible{outline-offset:-2px}
+ @media(max-width:1050px){
+  #cinema .screenHead #editions a{font-size:clamp(16px,2.72vw,24px);letter-spacing:.08em}
+  #title{font-size:clamp(30px,5.5vh,44px)}
+ }
+}
+
+/* Reels occupy the full lens even while the controls are fading. */
+#scrub[role=slider]{position:relative;touch-action:none;background:var(--track) center / 100% 2px no-repeat}
+#scrub[role=slider]:after{content:"";position:absolute;left:var(--at);top:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;border:2px solid #1a2924;box-shadow:0 0 0 1px #e7c78f;background:#f3d498}
+#cinema:fullscreen{width:100%;height:100%;background:#040807}
+@media(orientation:landscape){
+ :root{--edge:clamp(28px,5.5vw,146px);--thumb:clamp(87px,min(7.56vw,12.3vh),186px)}
+ .mast{top:max(env(safe-area-inset-top),4.4vh)}
+ .mast .return,.mast #filmLink,#cinema .return,#cinema .dismiss,.actions{font-weight:400;letter-spacing:.12em;font-size:clamp(14px,.96vw,22px)}
+ .mast :is(.return,#filmLink) svg,.actions svg,#cinema .screenHead svg{stroke-width:1.4;width:1.35em;height:1.35em}
+ .mast h1{font-size:clamp(26px,2.1vw,52px)}
+ .mast h1 b{color:#fff1da;outline:none;border-color:#dda581a0;padding:.16em;font-family:var(--hand)}
+ .mast h1:before,.mast h1:after,#filmLink:before{display:none}
+ #filmLink span{font:inherit}
+ #filmLink small{opacity:.88}
+ .wash{background:linear-gradient(180deg,#081612a8,transparent 18%,transparent 56%,#0b171670 70%,#0a1716ed 89%,#091514 100%),radial-gradient(ellipse 72% 43% at 0% 89%,#071514a8,transparent 88%)}
+ #footer{bottom:max(env(safe-area-inset-bottom),3.5vh)}
+ #footer .caption{margin-bottom:2.3vh}
+ #where{font-size:clamp(14px,.86vw,20px);letter-spacing:.18em}
+ #title{font-size:clamp(35px,min(3.18vw,5.8vh),78px);letter-spacing:.11em}
+ #description{color:#efebdf;font-size:clamp(15px,1vw,22px);line-height:1.62;max-width:32em;text-wrap:pretty}
+ #footer .actions{gap:2.25vw}
+ #enterPhoto{color:#f0d099}
+ .links{border-image:linear-gradient(90deg,#e2cda863,#e0c9a62c 57%,#e0c9a653) 1;min-height:max(46px,5.4vh)}
+ .links #counter{font-size:clamp(14px,.86vw,20px)}
+ #footer .reel{gap:1.14vw}
+ #footer .strip{gap:.66vw}
+ .thumb{opacity:.54;transition:opacity .22s}
+ .thumb:hover,.thumb[aria-current]{opacity:1}
+ .thumb:after{border:none}
+ .thumb[aria-current]:after{border:1px solid #ebc991aa;inset:0}
+ .thumb[aria-current]:before{height:2px;width:40%;bottom:-6px}
+ #picker[open]{background:radial-gradient(ellipse 80% 80% at 10% 0,#192f2c,#0c1c1b 60%,#091413)}
+ #picker h2{font-size:clamp(34px,min(3.18vw,5.8vh),78px);letter-spacing:.11em}
+ #picker #tabs button{font:clamp(15px,1.02vw,22px) var(--type);letter-spacing:.15em}
+ #picker .more{opacity:.85}
+ #cinema[open]{display:block;position:fixed;inset:0;isolation:isolate;overflow:hidden;padding:0}
+ #cinema .screen{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+ #cinema .screenHead,#cinema #filmFoot{position:absolute;inset-inline:0;width:100%;z-index:1;text-shadow:0 1px 5px #08130fe3}
+ #cinema .screenHead{top:0;align-items:center;height:clamp(58px,11.5vh,152px)}
+ #cinema .screenHead:before,#cinema #filmFoot:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+ #cinema .screenHead:before{bottom:-86%;background:linear-gradient(#071412ea,#07141291 48%,transparent)}
+ #cinema #filmFoot{bottom:0;padding-bottom:max(env(safe-area-inset-bottom),2.4vh)}
+ #cinema #filmFoot:before{top:-76%;background:linear-gradient(0deg,#071412fe,#071412cd 42%,transparent)}
+ #cinema.watching:not(:has(:focus-visible)) :is(.screenHead,#filmFoot){pointer-events:none}
+ #cinema .screenHead #editions a{font-size:clamp(22px,1.65vw,42px)}
+ #cinema #editions:before,#cinema #editions:after{display:none}
+ #cinema #playFilm,#cinema.wideReel #playFilm{top:50%;background:#071412cb;border:none;color:#f4eedf;font-size:clamp(18px,1.4vw,28px);font-family:var(--type);backdrop-filter:blur(8px);letter-spacing:.1em;padding:.7em 1.2em}
+ #cinema.wideReel #playFilm:before,#cinema.wideReel #playFilm:after{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #footer .thumb,#cinema :is(.screenHead,#filmFoot,button,a,#chapters button:after),#mainImage{transition:none}
+}
+
+/* Soft subtitles move inside the picture when the transport is visible. */
+#filmCaptions{
+ position:absolute;inset-inline:6%;bottom:calc((100% - min(100%,56.25vw)) / 2 + 8.1vh);
+ pointer-events:none;text-align:center;color:#fff8e8;font:400 clamp(18px,min(1.66vw,3.05vh),52px)/1.44 var(--type);
+ letter-spacing:.08em;white-space:pre-line;text-shadow:0 1px 3px #061415,0 2px 8px #061415dc,0 1px 18px #06141599;
+ transition:bottom .32s ease
+}
+#filmCaptions:lang(en){font-family:Georgia,serif;letter-spacing:.016em}
+#cinema:not(.watching) #filmCaptions,#cinema:has(:focus-visible) #filmCaptions{bottom:max(20vh,132px,calc((100% - min(100%,56.25vw)) / 2 + 8.1vh))}
+#filmFoot #captionMode{
+ display:grid;place-items:center;position:relative;min-width:2.75em;height:2.75em;
+ font:400 clamp(14px,.95vw,20px)/1 var(--type);letter-spacing:0
+}
+#filmFoot #captionMode:before{content:"";position:absolute;inset:.64em .33em;border:1px solid currentColor;border-radius:.18em}
+#filmFoot #captionMode[data-language=off]:after{content:"";position:absolute;width:2.3em;height:1px;transform:rotate(-36deg);background:currentColor;box-shadow:0 2px 0 #081610}
+#filmFoot #captionMode[hidden],#filmCaptions[hidden]{display:none}
+#filmFoot #captionMode:is(:hover,:focus-visible){color:#ffde9f}
+@media(prefers-reduced-motion:reduce){#filmCaptions{transition:none}}
+
+/* bilingual15: clear the Chinese RGBA line on a 16:9 film */
+#cinema.watching #filmCaptions:lang(en){bottom:calc((100% - min(100%,56.25vw)) / 2 + min(15%,8.44vw));color:#faf0df;line-height:1.24;letter-spacing:.04em;text-shadow:0 1px 4px #0b100fa6}

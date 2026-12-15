@@ -4,12 +4,17 @@ const $$=selector=>Array.from(document.querySelectorAll(selector))
 const available=window.photographs
 const num=n=>String(n).padStart(2,'0')
 const icon=n=>'<svg aria-hidden="true"><use href="#'+n+'"/></svg>'
-const still=id=>'preview/'+id+'.webp'
-const tiny=id=>'web/plates/'+id+'.jpg'
+// The HTML entry point pins the player, pictures and films to one release.
+const revision=window.gardenEdition?.revision?'?v='+window.gardenEdition.revision:new URL(document.currentScript.src).search
+const previewOnly=document.body.hasAttribute('data-lite')
+const online=document.body.hasAttribute('data-stream')
+const preview=id=>'preview/'+id+'.webp'+revision
+const still=id=>previewOnly?preview(id):'gallery/'+id+'.png'+revision
+const tiny=id=>'web/plates/'+id+'.jpg'+revision
 const album=['圆明园','万方安和'], annex=['圆明园','东岸值房']
 const records=[
  ['dusk-27','柳岸初灯',30,album,'水殿','小舟泊在南阶下。隔着柳梢，廊灯的倒影一直落到荷丛里。'],
- ['27','东南岸',30,album,'水殿','顺着垂柳望向码头，石阶旁是万方安和朝南的明间。'],
+ ['27','东南岸',27,album,'水殿','顺着垂柳望向码头，石阶旁是万方安和朝南的明间。'],
  ['24','南池',40,album,'水殿','船行到池心，西一路的山墙和南一路的正面便能一眼望尽。'],
  ['2','屋脊',26,album,'水殿','三十三间屋宇连成一体。四翼从中宇伸出，各自向一侧转折。'],
  ['扇面湖','扇面湖',33,['圆明园','前湖'],'湖山','从东南上空看湖形。一道斜堤由南向北穿过水面，远处是大宫门。两岸依图推定。'],
@@ -17,14 +22,14 @@ const records=[
  ['西岸','西岸',35,['圆明园','前湖'],'湖山','前湖诗碑立在西岸。碑址和须弥座参照旧照与文献推定，所录诗句以楷体代书。'],
  ['东荷','东荷',75,['圆明园','前湖'],'湖山','由斜堤下到东侧浅水，看岸草和荷丛之间留出的水道。'],
  ['扇湖风荷','扇湖风荷',78,['圆明园','前湖'],'湖山','东湖的浅滩上，一朵新荷刚刚露出花心。'],
- ['大宫门','大宫门',34,['圆明园','宫门区'],'宫苑','沿中路回望宫门的开间。两侧石阶托起门屋，兽座分列御路。'],
+ ['大宫门','大宫门',27.6,['圆明园','宫门区'],'宫苑','御道两边各守一狮。低处的日光擦过檐下的旋子彩画，石缝里的湿气还未散尽。'],
  ['出入贤良','出入贤良门',35,['圆明园','内御河'],'宫苑','御河在前朝两重门之间略向北弯。沿石桥北行，正对出入贤良门。'],
  ['正大光明','正大光明',26.8,['圆明园','前朝'],'宫苑','沿明间御路看正殿，月台上的铜炉与檐柱分列两侧。'],
  ['御座团龙','御座团龙',52,['圆明园','正大光明'],'宫苑','从东侧近看团龙、绣套与羽屏。装饰取意于同类清宫陈设。'],
  ['殿内宝座','殿内宝座',21.9,['圆明园','正大光明'],'宫苑','踏上月台进殿，循明间中轴望向宝座和座后的屏风。'],
  ['奉三无私','奉三无私',25,['圆明园','九洲清晏'],'宫苑','穿过前殿，在九洲清晏中路的第二进停下。'],
  ['蓬岛瑶台','蓬岛瑶台',33,['圆明园','福海'],'湖山','从福海南面临水望去，楼阁在三岛之间错落展开。'],
- ['方壶胜境','方壶胜境',34.65,['圆明园','福海'],'湖山','舟近北岸，先见迎薰亭的石阶探入水中，再往上才是层层殿宇。'],
+ ['方壶胜境','方壶胜境',33.2,['圆明园','福海'],'湖山','舟近北岸，先见迎薰亭的石阶探入水中，再往上才是层层殿宇。'],
  ['引桥','凝祥亭与引桥',31,['圆明园','方壶胜境'],'湖山','从西侧水面看三孔石桥，近岸亭子与对面楼廊错开。'],
  ['方一桥','方一桥',29,['圆明园','方壶胜境'],'湖山','从石桥北埠向东看，桥栏拾级转折，湖石间长出一片湿地草木。'],
  ['方一桥水口','西桥水口',25,['圆明园','方壶胜境'],'湖山','移至水口西侧。单券从两岸拱起，券面按半径砌筑，券背条石错缝相接。'],
@@ -32,10 +37,10 @@ const records=[
  ['汀芷','汀芷',31,['绮春园','鉴碧亭'],'湖山','顺着蒲穗和红蓼之间的水隙看向方亭。'],
  ['海岳湖面','海岳南埠',43,['长春园','湖心'],'湖山','从湖上看南面泊岸处，越过石阶，两重圆台逐层抬高。'],
  ['海岳开襟','海岳开襟',43,['长春园','西湖'],'湖山','双重圆坛托起方楼，第三层的十字脊在四面都能看见山花。'],
- ['檐铃','檐铃',70,['长春园','海岳开襟'],'湖山','从东南角仰望悬在檐下的风铎。形制据清代同类实物推演。'],
+ ['檐铃','檐铃',69.0,['长春园','海岳开襟'],'湖山','从东南角仰望悬在檐下的风铎。形制据清代同类实物推演。'],
  ['铜铎云纹','铜铎云纹',84,['长春园','海岳开襟'],'湖山','贴近铃壁看铜色、云纹和透孔。远处的湖光从孔间穿过。'],
- ['海晏堂','海晏堂',28,['长春园','西洋楼'],'西洋楼','正门开在二楼，弧形石阶左右分开，围合十二时辰水法。'],
- ['大水法','大水法',29,['长春园','西洋楼'],'西洋楼','从观水法御座前向北看，鹿角喷泉之后是石龛下的七级跌水。'],
+ ['海晏堂','海晏堂',22.2,['长春园','西洋楼'],'西洋楼','正门开在二楼，弧形石阶左右分开，围合十二时辰水法。'],
+ ['大水法','大水法',22.8,['长春园','西洋楼'],'西洋楼','从观水法御座前向北看，鹿角喷泉之后是石龛下的七级跌水。'],
  ['鉴碧亭','鉴碧亭',42,['绮春园','鉴碧亭'],'湖山','临水的重檐方亭立在岛上，四边廊下都能回望湖岸。'],
  ['12','南码头',44,album,'水殿','石阶正对栏杆开口。从水面拾级而上，可以望见匾下的明间。'],
  ['18','回纹',34,album,'水殿','廊外是荷塘，廊内的隔扇把日影投到脚下。'],
@@ -63,7 +68,7 @@ const records=[
  ['水车房','水车房',25,['长春园','蓄水楼'],'西洋楼','循铜管进入东端操作房。地面留出水池，阀组和齿轮是依据同时代机械的演示。'],
  ['汲水轮','木齿交接',46,['长春园','水车房'],'西洋楼','水平主轮沿轮缘植入木齿，咬合立轮带动提杆。一周之中，立轮转过两周。'],
  ['锡海','锡海',43,['长春园','蓄水楼'],'西洋楼','从东面高处沿池望去。锡海高过兽首，借水面落差为喷泉供水。'],
- ['午马','午马',47,['长春园','海晏堂'],'西洋楼','耳后鬃毛沿颈部垂下。留意铜首和石身之间的接缝，以及口中伸出的喷嘴。'],
+ ['午马','午马',53,['长春园','海晏堂'],'西洋楼','精炼红铜铸成的马首，衬着白石雕刻的衣褶。午时，水从口中喷向池心。'],
  ['丑牛','丑牛',55,['长春园','海晏堂'],'西洋楼','从侧前方看鼻翼、眼睑与犄角。铜色、石身和接缝是展示推演。'],
  ['水力钟','十二时辰',22,['长春园','海晏堂'],'西洋楼','从池沿看生肖分列两侧。进入行游后可选择一个时辰，观察单首喷水。'],
  ['东夹道','东夹道',33,['圆明园','大宫门'],'宫苑','转过八字墙，横向的夹道从砖门内向东伸展。两侧小门分别开向南北院。'],
@@ -130,7 +135,7 @@ function choose(i,save=true){
  active=(i+records.length)%records.length
  const [id,name,mm,[garden,site],,text]=records[active]
  if(save)history.replaceState(null,'','#photo-'+encodeURIComponent(id))
- const file=still(id),caption=name+'。'+text,token=++flight
+ const original=still(id),file=online?preview(id):original,caption=name+'。'+text,token=++flight
  $('title').textContent=name
  $('gardenName').textContent=garden
  $('siteName').textContent=site
@@ -142,8 +147,8 @@ function choose(i,save=true){
  $('photoCount').textContent='共 '+records.length+' 幅'
  $('fullNumber').textContent=num(active+1)
  $('fullName').textContent=name
- $('save').href=$('original').href=file
- $('save').download=$('original').download=name+'-2048x1152.webp'
+ $('save').href=$('original').href=original
+ $('save').download=$('original').download=name+(previewOnly?'-2048x1152.webp':'-3840x2160.png')
  const dusk=id.startsWith('dusk-')
  const twin=records.findIndex(r=>r[0]===(dusk?id.slice(5):'dusk-'+id))
  $('compare').hidden=twin<0
@@ -154,11 +159,15 @@ function choose(i,save=true){
  const img=new Image()
  img.onload=()=>{
   if(token!==flight)return
-  $('mainImage').src=file
-  $('large').src=file
+  $('mainImage').src=img.src
+  if(zoom<=1)$('large').src=img.src
   $('mainImage').style.opacity=1
  }
- img.onerror=()=>{if(token===flight)notice('高清照片未能载入，当前显示缩略图。')}
+ img.onerror=()=>{
+   if(token!==flight)return
+   if(img.getAttribute('src')!==original){img.src=original;return}
+   notice('照片未能载入，当前显示缩略图。')
+ }
  img.src=file
  $('mainImage').alt=$('large').alt=caption
  mark(thumbs,active);align(save);reelControls();setZoom(1)
@@ -198,12 +207,12 @@ function setZoom(z,x=innerWidth/2,y=innerHeight/2){
  panX+=(x-innerWidth/2-panX)*(1-next/zoom)
  panY+=(y-innerHeight/2-panY)*(1-next/zoom)
  zoom=next;transform()
-
+ if(online&&zoom>1&&viewer.open&&$('large').getAttribute('src')!==still(records[active][0]))$('large').src=still(records[active][0])
  viewer.classList.toggle('zoomed',zoom>1)
  $('magnify').querySelector('span').textContent=zoom>1?'适合屏幕':'原尺寸'
 }
 function toggleZoom(e){
- const exact=2048/Math.min(innerWidth,innerHeight*16/9)
+ const exact=(previewOnly?2048:3840)/Math.min(innerWidth,innerHeight*16/9)
  setZoom(zoom>1?1:Math.max(1.5,exact),e?.clientX,e?.clientY)
 }
 function awaken(){
@@ -287,15 +296,17 @@ function updateTransport(){
  mute.innerHTML=icon(movie.muted?'silence':'soundon')
  readTransport()
 }
+let cinemaFull=false
 function fillScreen(){
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
- else if(movie.requestFullscreen)movie.requestFullscreen().catch(()=>movie.webkitEnterFullscreen?.())
+ else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().then(()=>{cinemaFull=true}).catch(()=>movie.webkitEnterFullscreen?.())
  else movie.webkitEnterFullscreen?.()
 }
 function toggleFilm(){movie.paused?play():movie.pause()}
 movie.controls=false
 movie.onclick=()=>{if(!movie.controls)toggleFilm()}
 document.addEventListener('fullscreenchange',()=>{
+ if(!document.fullscreenElement)cinemaFull=false
  movie.controls=document.fullscreenElement===movie
  if(!movie.controls)revealScreen()
 })
@@ -309,6 +320,56 @@ $('scrub').oninput=e=>{
  readTransport();pausedTools()
 }
 const rail=$('chapters')
+// Use the same caption text for HTTP and local file playback. The cue times
+// come from the two release SRTs, measured in milliseconds on the film clock.
+const captions=window.gardenEdition?.captions
+const languages=['zh','en'],legend={zh:'画内中文',en:'English'}
+let captionLanguage='zh',captionFrame=null,captionEnabled=false
+try{
+ const saved=localStorage.getItem('yuan.captions')
+ if(languages.includes(saved))captionLanguage=saved
+}catch{}
+function displayCaption(t=movie.currentTime){
+ const line=$('filmCaptions'),when=Math.round(1000*t)
+ const text=captionEnabled&&captionLanguage==='en'&&captions?.[captionLanguage]?.find(([a,b])=>a<=when&&when<b)?.[2]||''
+ if(line.textContent!==text)line.textContent=text
+ line.hidden=!text
+}
+function updateCaptions(premiere){
+ captionEnabled=!!(premiere&&captions)
+ const btn=$('captionMode')
+ btn.hidden=!captionEnabled
+ btn.textContent=captionLanguage==='zh'?'中':captionLanguage==='en'?'EN':'字'
+ btn.dataset.language=captionLanguage
+ btn.title='字幕（C）　'+legend[captionLanguage]+'　切换至'+legend[languages[(languages.indexOf(captionLanguage)+1)%languages.length]]
+ btn.setAttribute('aria-label',btn.title)
+ $('filmCaptions').lang=captionLanguage==='en'?'en':'zh-CN'
+ displayCaption()
+}
+function stepCaptions(){
+ if(!captionEnabled)return
+ captionLanguage=languages[(languages.indexOf(captionLanguage)+1)%languages.length]
+ try{localStorage.setItem('yuan.captions',captionLanguage)}catch{}
+ updateCaptions(true)
+}
+$('captionMode').onclick=stepCaptions
+function followCaption(){
+ if(captionFrame!==null||movie.paused||!captionEnabled||!movie.requestVideoFrameCallback)return
+ captionFrame=movie.requestVideoFrameCallback((_,frame)=>{
+   captionFrame=null
+   displayCaption(frame.mediaTime)
+   followCaption()
+ })
+}
+function stopCaption(){
+ if(captionFrame!==null)movie.cancelVideoFrameCallback?.(captionFrame)
+ captionFrame=null
+ displayCaption()
+}
+movie.addEventListener('playing',followCaption)
+for(const event of ['pause','ended','emptied','error'])movie.addEventListener(event,stopCaption)
+for(const event of ['seeking','seeked','loadeddata'])movie.addEventListener(event,()=>displayCaption())
+if(!movie.requestVideoFrameCallback)movie.addEventListener('timeupdate',()=>displayCaption())
 function railEdges(){
  $('priorCuts').disabled=rail.scrollLeft<1
  $('nextCuts').disabled=rail.scrollLeft+rail.clientWidth>rail.scrollWidth-1
@@ -362,6 +423,7 @@ $('earlier').onclick=()=>advance(-1)
 $('later').onclick=()=>advance(1)
 cinema.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return
+ if(e.code==='KeyC'&&captionEnabled){e.preventDefault();if(!e.repeat)stepCaptions();return}
  if(e.code==='KeyF'){
    e.preventDefault()
    fillScreen()
@@ -376,6 +438,11 @@ cinema.addEventListener('keydown',e=>{
 })
 let seekOnLoad=null
 movie.addEventListener('loadedmetadata',()=>{
+ const spec=$('specData');spec.hidden=false
+ spec.querySelector('.resolution').textContent=movie.videoWidth+' × '+movie.videoHeight
+ spec.querySelector('.filmDetail').textContent=location.hash==='#premiere'&&movie.videoWidth===1920&&movie.videoHeight===1080?'Blender Cycles':'实时引擎逐帧拍摄'
+ $('clip').title=['保存影片',...Array.from(spec.children,x=>x.textContent)].join('　')
+
  if(seekOnLoad===null)return
  const t=seekOnLoad;seekOnLoad=null
  movie.pause();movie.currentTime=t
@@ -399,10 +466,11 @@ function showFilm(short=false){
  $('scrub').max=Math.round(duration*24)-1
  $('fullTime').textContent=timeText(duration)
  $('duration').textContent=Number(duration.toFixed(2))+' 秒'
- $('specData').hidden=false
+ $('specData').hidden=true
  $('filmError').hidden=true
- movie.poster=premiere?'gallery/圆明园封面.jpg':'web/plates/'+reel+'.jpg'
- $('clip').href=movie.src='gallery/'+name+'.mp4?v=garden16'
+ movie.poster=premiere?'gallery/圆明园封面.jpg'+revision:tiny(reel)
+ $('clip').href=movie.src=(premiere?"https://yuanmingyuan.ungetsu.net/gallery/%E5%9C%86%E6%98%8E%E5%9B%AD.mp4":'gallery/'+name+'.mp4')+revision
+ updateCaptions(premiere)
  const cue=new URLSearchParams(location.search).get('t')
  const frame=cue===null?null:Number(cue)
  seekOnLoad=null
@@ -444,7 +512,7 @@ function revealScreen(){
  clearTimeout(dimTimer);cinema.classList.remove('watching')
  if(movie.paused||!cinema.open)return
  dimTimer=setTimeout(()=>{
-  if(!movie.paused&&cinema.open&&!cinema.querySelector('button:focus-visible,a:focus-visible'))cinema.classList.add('watching')
+  if(!movie.paused&&cinema.open&&!cinema.querySelector('button:focus-visible,a:focus-visible,[role=slider]:focus-visible'))cinema.classList.add('watching')
  },2700)
 }
 for(const name of ['pointermove','pointerdown','focusin','keydown'])cinema.addEventListener(name,revealScreen)
@@ -456,6 +524,8 @@ movie.onerror=()=>{
  pausedTools()
 }
 cinema.onclose=()=>{
+ updateCaptions(false)
+ if(cinemaFull&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})
  clearCue();seekOnLoad=null
  movie.pause();movie.removeAttribute('src');movie.load()
  if(pendingAlbum)choose(active,false)

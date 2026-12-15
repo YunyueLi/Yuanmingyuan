@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101919"><meta name="color-scheme" content="dark">
 <title>圆明三园影像志</title>
-<link rel="stylesheet" href="web/album.css">
-<link rel="stylesheet" href="web/imprint.css">
+<link rel="stylesheet" href="web/album.css?v=2e0438c7866fa56f">
+<link rel="stylesheet" href="web/imprint.css?v=2e0438c7866fa56f">
 <link rel="icon" href="data:,">
 <meta property="og:type" content="website">
 <meta property="og:title" content="圆明三园影像志">
@@ -21,7 +21,7 @@
 <meta name="twitter:description" content="从大宫门出发，沿水岸去万方安和，再到海晏堂看十二生肖喷水。三园的数字复原仍在进行。">
 <meta name="twitter:image" content="https://yunyueli.github.io/Yuanmingyuan/share.jpg">
 </head>
-<body>
+<body data-stream data-lite>
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="arrow" viewBox="0 0 32 32"><path d="m15 6-11 10 11 10M4 16h24"/></symbol>
 <symbol id="chev" viewBox="0 0 32 32"><path d="m21 4-11 12 11 12"/></symbol>
@@ -67,16 +67,9 @@
     <button id="all" aria-haspopup="dialog"><svg><use href="#tiles"/></svg>选片</button>
     <span class="hair"></span>
     <p id="counter"><span>第 <strong id="currentPhoto"></strong> 幅</span><span id="photoCount"></span></p>
-    <div class="imprint" role="navigation" aria-label="项目与作者">
-      <a class="imprint-star" href="https://github.com/YunyueLi/Yuanmingyuan" target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开 GitHub 项目，可点 Star 收藏" title="前往 GitHub 项目">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 3.88 8.27 9.12 1.08-6.79 6.36L24.1 28 16 23.43 7.9 28l1.89-9.29L3 12.35l9.12-1.08Z"/><path class="imprint-ray" d="m16 4 .1 12.6L3.7 12.52m12.4 4.08 12.14-3.99M16.1 16.6 8.4 27.18m7.7-10.58 7.43 10.42"/></svg>
-        <span>GitHub Star</span>
-      </a>
-      <i aria-hidden="true"></i>
-      <a class="imprint-moon" href="https://ungetsu.net/" target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开雲月个人站" title="雲月个人站">
-        <svg viewBox="0 0 42 32" aria-hidden="true"><path d="M12.1 17.09A11.72 11.72 0 0 1 26.81 3.6a8.8 8.8 0 0 0 9.04 13.94 11.7 11.7 0 0 1-5.19 7.11"/><path d="M2 23.8h5.27C6.48 20.6 9 18 12.96 19a5.48 5.48 0 0 1 10.83 1.3c0 2.59-2.2 4.55-4.3 3.72-1.95-.79-1.36-3.5.54-3.1M11 23.85h3.56m10.59-2.42c2.43-1.02 5.37.24 5.43 3.42h8.59M6.51 27.92h19.08m4.74 0h3.57"/></svg>
-        <span>雲月</span><small>个人站</small>
-      </a>
+    <div class="imprint" role="navigation" aria-label="作者与源码">
+      <a href="https://ungetsu.net/" target="_blank" rel="noopener noreferrer"><span class="roman">UNGETSU</span>  雲月</a>
+      <a href="https://github.com/YunyueLi/Yuanmingyuan" target="_blank" rel="noopener noreferrer">GitHub 开源 ↗</a>
     </div>
     <p id="technical"><span id="lens"></span><span class="resolution">2048 px</span></p>
     <a id="original" download title="保存 2048×1152 WebP"><svg><use href="#download"/></svg><span>下载</span></a>
@@ -95,7 +88,7 @@
  </div>
  <div id="tabs"></div>
  <div id="grid"></div>
- <div class="more"><a href="#premiere">项目影片《圆明园》</a><a href="#film">观看《入苑》</a><a href="#springs">短片《听泉》</a><a href="#water">短片《水殿》</a><a href="atlas/guide.png" target="_blank">三园图</a><a href="atlas/section.svg" target="_blank">水殿图</a><a href="README.md" target="_blank">工程说明</a></div>
+ <div class="more"><a href="#premiere">项目影片《圆明园》</a><a href="#film">观看《入苑》</a><a href="#springs">短片《听泉》</a><a href="#water">短片《水殿》</a><a href="atlas/guide.png?v=2e0438c7866fa56f" target="_blank">三园图</a><a href="atlas/section.svg?v=2e0438c7866fa56f" target="_blank">水殿图</a><a href="README.md" target="_blank">工程说明</a></div>
 </dialog>
 <dialog id="inspect" aria-label="全屏鉴赏">
  <div id="viewport"><img id="large" alt="" draggable="false"></div>
@@ -111,6 +104,7 @@
  </div>
  <div class="screen">
   <video controls playsinline preload="metadata" id="movie" tabindex="-1"></video>
+  <div id="filmCaptions" hidden></div>
   <button id="playFilm" hidden><svg><use href="#play"/></svg>放映</button>
  </div>
  <div id="filmFoot">
@@ -119,10 +113,10 @@
     <button id="toggleFilm" aria-label="放映" title="放映或暂停（空格）"><svg><use href="#play"/></svg></button>
     <span id="playTime">00:00</span>
    </div>
-   <div class="seek"><input type="range" min="0" max="2159" step="1" value="0" id="scrub" aria-label="定位到影片帧"></div>
+   <div class="seek"><div id="scrub" role="slider" tabindex="0" data-scale="frames" aria-valuemin="0" aria-valuemax="2159" aria-valuenow="0" aria-label="定位到影片帧"></div></div>
    <span id="fullTime">01:30</span>
    <span id="spec">
-    <span id="specData"><span class="filmDetail">实时引擎逐帧拍摄</span><span class="resolution">1920 px</span><span>24 fps</span><span id="duration"></span></span>
+    <span id="specData" hidden><span class="filmDetail"></span><span class="resolution"></span><span>24 fps</span><span id="duration"></span></span>
     <span id="filmError" role="alert" hidden>无法播放，请保存影片后用本机播放器打开。</span>
    </span>
    <div id="inspectFrames" role="group" aria-label="逐帧察看" hidden>
@@ -132,6 +126,7 @@
    </div><span id="cutName"><small id="cutNumber"></small><span id="cutTitle"></span></span>
    <div class="filmTools">
     <button id="enterClip" title="从当前画面的拍摄位置继续行游">入画行游</button>
+    <button id="captionMode" aria-controls="filmCaptions" aria-keyshortcuts="C" hidden>中</button>
     <button id="muteFilm" aria-label="静音" title="静音（M）"><svg><use href="#soundon"/></svg></button>
     <a id="clip" download title="保存网页版影片" aria-label="保存网页版影片"><svg><use href="#download"/></svg></a>
     <button id="enlargeFilm" aria-label="全屏放映" title="全屏放映（F）"><svg><use href="#corners"/></svg></button>
@@ -145,7 +140,9 @@
  </div>
 </dialog>
 <div id="notice" role="status" hidden></div>
-<script src="web/plates/index.js"></script>
-<script src="web/album.js"></script>
+<script src="web/edition.js?v=2e0438c7866fa56f"></script>
+<script src="web/gauge.js?v=2e0438c7866fa56f"></script>
+<script src="web/plates/index.js?v=2e0438c7866fa56f"></script>
+<script src="web/album.js?v=2e0438c7866fa56f"></script>
 </body>
 </html>

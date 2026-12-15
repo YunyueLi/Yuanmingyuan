@@ -1,51 +1,48 @@
 1
-00:00:05,000 --> 00:00:08,458
+00:00:05,583 --> 00:00:09,542
 West of Beijing, summer 1860
 
 2
 00:00:13,625 --> 00:00:18,875
 Yuanmingyuan
-A digital reconstruction of the Three Gardens
+A Digital Reconstruction of the Three Gardens
 
 3
-00:00:19,708 --> 00:00:25,333
-The foundation of the Great Palace Gate
-measures about 22 metres from east to west.
+00:00:19,708 --> 00:00:24,833
+The palace gate foundations span
+some 22 metres from east to west.
 
 4
 00:00:26,542 --> 00:00:31,500
-Qing plans and site surveys guided our reconstruction
-of Zhengda Guangming, the main hall.
+Qing plans and site surveys guided the
+reconstruction of Zhengda Guangming Hall.
 
 5
 00:00:37,417 --> 00:00:43,583
-At Wanfang Anhe, a hall of thirty-three bays
-extends over the water.
+The thirty-three bays of Wanfang Anhe extend over the water.
 
 6
 00:00:44,292 --> 00:00:47,917
-Qichun Garden
+Qichun Yuan
 
 7
 00:00:52,125 --> 00:00:55,875
-Changchun Garden
+Changchun Yuan
 
 8
 00:00:56,292 --> 00:01:01,583
-Behind Haiyantang, waterwheels lift water
-into the elevated reservoir.
+Behind Haiyan Hall, a wheel raises water to a tank upstairs.
 
 9
-00:01:02,333 --> 00:01:08,958
-The zodiac fountains take turns marking time.
-At noon, all twelve flow together.
+00:01:02,333 --> 00:01:07,917
+The twelve zodiac fountains mark the
+hours in turn. At noon, all twelve flow.
 
 10
-00:01:14,667 --> 00:01:19,583
-Fanghu Shengjing
-North shore of Fuhai Lake
+00:01:14,667 --> 00:01:19,458
+Fanghu Shengjing, north shore of Fuhai Lake
 
 11
-00:01:25,875 --> 00:01:29,792
-Explore the gardens from any frame.
-Work in progress. Some details are inferred.
+00:01:25,875 --> 00:01:29,833
+Enter Yuanmingyuan from any frame
+Reconstruction is ongoing. Some details are inferred.
