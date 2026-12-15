@@ -218,7 +218,7 @@ def title_board(text,y,h,w,stone=False):
         m.box(rust,0,-.075,.129,.046,.007,.044)
     else:g.plaque(m,0,0,0,w,1.013)
     put(m,text+'  额边',0,y,h)
-    fonts=[environ.get('YMY_FONT','')]+glob('/System/Library/AssetsV2/com_apple_MobileAsset_Font*/*/AssetData/BiauKai.ttc')+glob('/System/Library/Fonts/Supplemental/Kaiti.ttc')+glob('/System/Library/Fonts/Supplemental/Songti.ttc')
+    fonts=[environ.get('YMY_FONT','')]
     fn=next((s for s in fonts if path.isfile(s)),None)
     if not fn:return
     cu=bpy.data.curves.new('题额','FONT')

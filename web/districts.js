@@ -33,9 +33,9 @@ export function neighbourhood(keys,load,eye,refresh){
  async function visit(view,progress){
    const batch=required(view)
    let done=0
-   const weights=JSON.parse(document.body.dataset.weights||"{}")
+   const weights=window.gardenEdition?.weights||JSON.parse(document.body.dataset.weights||"{}")
    const total=batch.reduce((t,k)=>t+(weights[k]||1),0)
-   await Promise.all(batch.map(k=>{
+   async function loadOne(k){
      const size=weights[k]||1
      let sent=0
      function advance(bytes){
@@ -45,7 +45,12 @@ export function neighbourhood(keys,load,eye,refresh){
        progress(done,total)
      }
      return request(k,'high',progress?n=>advance(n*.975):null).then(()=>advance(size))
-   }))
+   }
+   // Local high-resolution captures request every district. Do not keep a
+   // network buffer and a decompressed mesh alive for every pack at once.
+   let next=0
+   const lane=async()=>{while(next<batch.length)await loadOne(batch[next++])}
+   await Promise.all(Array.from({length:Math.min(batch.length,3)},lane))
  }
  async function worker(){
    // Re-evaluate the next destination each time. A map jump bypasses these two

@@ -17,8 +17,8 @@ W=3840;H=2440
 left=65;top=195
 im=Image.new('RGB',(W,H),paper)
 pen=ImageDraw.Draw(im)
-serif=os.getenv('ATLAS_SERIF','/System/Library/Fonts/Supplemental/Songti.ttc')
-sans=os.getenv('ATLAS_SANS','/System/Library/Fonts/STHeiti Medium.ttc')
+serif=os.getenv('ATLAS_SERIF') or os.getenv('YMY_FONT')
+sans=os.getenv('ATLAS_SANS') or os.getenv('YMY_FONT')
 def write(x,y,txt,size=28,color=ink,align='lm',face=serif,stroke=0):
     font=ImageFont.truetype(face,size)
     pen.text((x,y),txt,fill=color,font=font,anchor=align,stroke_width=stroke,stroke_fill=paper)

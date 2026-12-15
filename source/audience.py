@@ -520,7 +520,7 @@ def board(side):
 def letters():
     mounts()
     grounds()
-    options=[os.getenv('YMY_FONT','')]+glob('/System/Library/AssetsV2/com_apple_MobileAsset_Font*/*/AssetData/BiauKai.ttc')+glob('/System/Library/Fonts/Supplemental/Kaiti.ttc')
+    options=[os.getenv('YMY_FONT','')]
     font=bpy.data.fonts.load(next(f for f in options if os.path.isfile(f)),check_existing=True)
     for s,txt in ((1,'心天之心而宵衣旰食'),(-1,'樂民之樂以和性怡情')):
         board(s)

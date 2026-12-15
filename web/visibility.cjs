@@ -2,7 +2,7 @@
 // Freeze each actual pose for two renders. Compare the default per-pass cull
 // with the very same buffers fully submitted, including each visible mirror.
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs')
-const exe=[process.env.CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/chromium','/usr/bin/google-chrome'].find(p=>p&&fs.existsSync(p))
+const exe=[process.env.CHROME,'/usr/bin/chromium','/usr/bin/google-chrome'].find(p=>p&&fs.existsSync(p))
 async function run(){
  const browser=await chromium.launch({executablePath:exe,headless:true,args:['--disable-background-timer-throttling','--enable-gpu']})
  try{

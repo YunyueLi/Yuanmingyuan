@@ -82,6 +82,13 @@ export function pigment(tone,flat,ground){
    #endif
    float distanceEye=length(world-cameraPosition);
    float fine=1.-smoothstep(5.,32.,distanceEye);
+   vec3 dx=dFdx(world),dy=dFdy(world);
+   float footprint=max(length(dx),length(dy));
+   float stoneDetail=1.-smoothstep(.002,.012,footprint);
+   vec3 gPalace=world-vec3(279.,-564.,1.5);
+   bool atGate=abs(gPalace.x)<45.&&abs(gPalace.y)<43.;
+   bool robe=k==21;
+   if(robe)k=6;
    if(k==0&&world.y< -711.&&world.x>1495.&&world.x<1680.){
      rgb*=1.+grain(world*4.)*.24+grain(world*24.)*.12+grain(world*73.)*.11;
    }
@@ -94,8 +101,15 @@ export function pigment(tone,flat,ground){
      float stain=.36*grain(world*1.03)+grain(world*.08)+.21*grain(world*2.2)+fine*.12*grain(world*39.);
      rgb=mix(vec3(.068,.087,.021),vec3(.242,.243,.086),.48+stain);
      rgb=mix(vec3(.069,.051,.033),rgb,smoothstep(.12,.89,world.z+stain*.5));
+   }else if(robe){
+     // Solid coordinates keep the veins continuous across the shoulders.
+     // Pigment already contains the patina baked onto the folds.
+     vec3 p=world-vec3(1645.,510.,3.);
+     float warp=grain(p*4.8)+.22*grain(p*19.);
+     float vein=1.-smoothstep(.012,.103,abs(grain(p*vec3(6.,5.,13.)+.52*warp)));
+     rgb*=1.+.093*warp-.057*vein+stoneDetail*.078*grain(p*161.);
    }else if(k==6){
-     rgb*=1.+.46*grain(world*3.3)+.28*fine*grain(world*91.)+.22*grain(world*16.);
+     rgb*=1.+.39*grain(world*3.3)+.21*fine*stoneDetail*grain(world*91.)+.19*grain(world*16.);
      rgb*=mix(vec3(.45,.54,.39),vec3(1.),smoothstep(.045,.41,world.z+grain(world*3.)*.14));
    }else if(k==7){
      rgb*=1.+fine*(.32*grain(world*vec3(64.,67.,3.))+.13*grain(world*vec3(31.,26.,1.3)));
@@ -112,7 +126,9 @@ export function pigment(tone,flat,ground){
      float shelter=clamp(strata*.68+shoot*.47+leaf*.37,-.48,.56);
      rgb*=1.+shelter;
      float cluster=smoothstep(10.,25.,distanceEye)*(1.-smoothstep(185.,345.,distanceEye));
-     if(cluster>.01){
+     // The locust canopy behind the palace wall has separate leaflets.
+     // Its actual silhouette needs no distance-dependent procedural holes.
+     if(cluster>.01&&!atGate){
        float pore=grain(world*vec3(11.5,11.5,17.));
        float gap=grain(world*vec3(3.3,3.3,5.1))+.82*pore+.27*leaf;
        if(gap*cluster<-.337)discard;
@@ -129,7 +145,6 @@ export function pigment(tone,flat,ground){
      rgb*=mix(vec3(1.),vec3(.52,.68,.45),moss);
      rgb*=1.+run*.108+grain(world*1.07)*.086;
    }
-   vec3 dx=dFdx(world),dy=dFdy(world);
    vec3 Nw=abs(normalize(cross(dx,dy)));
    bool planar=Nw.z>max(Nw.x,Nw.y);
    vec2 uv=planar?world.xy:(Nw.x>Nw.y?world.yz:world.xz);
@@ -150,6 +165,10 @@ export function pigment(tone,flat,ground){
      rgb*=1.+(clamp(a,.09,2.95)-1.)*rangeFade*(k==13?.82:.40);
      ripple=((k==13?texture2D(barkN,tex):texture2D(woodN,tex)).rg-.5)*(k==13?1.18:.49);
      scatter=k==13?texture2D(barkR,tex).r:texture2D(woodR,tex).r;
+   }else if(robe){
+     vec3 p=world-vec3(1645.,510.,3.);
+     ripple=vec2(grain(p*172.),grain(p*185.+14.))*.061*stoneDetail;
+     scatter=.58+.17*grain(p*28.);
    }else if(k==6||k==12||k==11||k==8){
      tex*=k==12?.556:.94;
      vec3 shade=texture2D(stoneC,tex).rgb;
@@ -163,20 +182,77 @@ export function pigment(tone,flat,ground){
    #ifdef ORIGINAL_TERRAIN
    rgb=mix(rgb,tint.rgb*tint.rgb,fieldMix);
    #endif
+   // Shadows beneath a deep eave, runoff under the cymatium and
+   // capillary staining on the lime base of the outer gate.
+   float courtWet=0.;
+   if(atGate&&distanceEye<140.){
+     if(k==6){
+       float pore=grain(19.2*world), variation=grain(world*1.43);
+       float runoff=grain(vec3(world.xy*6.25,world.z*.52))+.4*pore;
+       float edge=smoothstep(.52,1.98,gPalace.z+.51*runoff);
+       bool redLime=rgb.r>rgb.g*1.58;
+       if(redLime){
+         rgb*=mix(vec3(.53,.57,.56),vec3(1.19,.95,.88),edge);
+         rgb*=1.+.124*variation+.19*runoff-.28*smoothstep(.33,.73,runoff);
+         ripple*=.51;
+       }else{
+         float sand=grain(world*4.5)+.44*variation;
+         float dampLine=1.-smoothstep(.02,.30,gPalace.z+.09*sand);
+         rgb*=1.+.23*pore+.16*sand+.104*runoff;
+         rgb*=mix(vec3(1.),vec3(.76,.81,.82),dampLine);
+         if(planar&&abs(gPalace.z)<.018){
+           float traffic=1.-smoothstep(.22,1.51,abs(gPalace.x));
+           rgb*=mix(vec3(.93,.99,1.09),vec3(1.16,1.09,.98),traffic);
+           // Capillary moisture spans many bricks while their quarry colour,
+           // joints and chipped edges remain part of the source geometry.
+           float apron=(1.-smoothstep(14.9,15.85,abs(gPalace.x)))
+             *smoothstep(-33.,-31.,gPalace.y)*(1.-smoothstep(-6.,-5.75,gPalace.y));
+           float moisture=grain(world*.46)+.34*variation+.12*sand+.073*pore;
+           courtWet=apron*(1.-smoothstep(-.20,.14,moisture))*(.61+.13*traffic);
+           rgb*=1.-.16*courtWet;
+           scatter=mix(scatter,.19,courtWet);
+           ripple*=(1.01-.4*traffic)*(1.-.36*courtWet);
+         }
+       }
+     }else if(k==7){
+       rgb*=vec3(1.21,1.03,.98)*(1.+.13*grain(vec3(world.xy*37.,world.z*2.)));
+       ripple*=.69;
+     }else if(k==8){
+       rgb*=vec3(1.25,1.17,1.1)*(1.+.21*grain(world*2.7));
+     }
+   }
+   // Match the two film courts in garden coordinates. The pool splashes
+   // recede behind the curve of its apron. Do not wet steps or stone walls.
+   if(k==6&&planar&&distanceEye<115.){
+     bool hallApron=abs(gPalace.x)<39.&&world.y> -495.&&world.y< -454.&&abs(gPalace.z)<.012;
+     bool poolApron=abs(world.y-510.)<18.28&&world.x>1624.64&&world.x<1655.08&&abs(world.z-1.716)<.012;
+     if(hallApron||poolApron){
+       float dyPool=world.y-510.;
+       float wetBand=poolApron?mix(1.,.04,smoothstep(.45,7.3,1638.38-world.x+.025*dyPool*dyPool)):.46;
+       float breakup=grain(world*(poolApron?.74:.47))+.31*grain(world*2.8)+.08*grain(world*19.);
+       courtWet=wetBand*mix(.06,.96,smoothstep(-.19,.17,breakup))*(1.-smoothstep(84.,115.,distanceEye));
+       rgb*=1.-.22*courtWet;
+       scatter=mix(scatter,.16,courtWet);
+       ripple*=1.-.28*courtWet;
+     }
+   }
    float oxidation=0.;
    if(k==14){
-     vec3 local=world-vec3(1537.32718,192.67282,9.02053);
-     float wear=smoothstep(.35,.59,rgb.r);
+     bool chased=atGate||world.y>400.;
+     vec3 local=atGate?gPalace:(chased?world-vec3(1706.,510.,3.):world-vec3(1537.32718,192.67282,9.02053));
+     float wear=chased?smoothstep(.17,.37,rgb.r):smoothstep(.35,.59,rgb.r);
      float colour=grain(local*11.4);
-     float stain=.46*colour+.54*grain(local*126.);
-     float pitting=grain(local*693.);
-     oxidation=.56*smoothstep(.083+wear*.086,.311+wear*.087,stain+.112*pitting);
-     rgb*=vec3(1.,.86,.72)*(.93+colour*.73+.26*stain+.25*pitting);
-     rgb=mix(rgb,vec3(.047,.105,.081)*(.86+.52*pitting),oxidation);
-     ripple=vec2(pitting,grain(local*512.+15.))*(.054+.081*oxidation);
-     scatter=.22+.16*stain+.43*oxidation;
+     float stain=chased?.36*colour+.46*grain(local*42.)+.18*stoneDetail*grain(local*126.):.46*colour+.54*grain(local*126.);
+     float micro=1.-smoothstep(.00034,.0018,footprint);
+     float pitting=grain(local*693.)*micro;
+     oxidation=(chased?.28:.54)*smoothstep(.117+wear*.086,.301+wear*.087,stain+.094*pitting);
+     rgb*=chased?vec3(1.,.975,.956)*(.94+colour*.18+.13*stain+.095*pitting):
+                      vec3(1.,.86,.72)*(.93+colour*.62+.26*stain+.19*pitting);
+     rgb=mix(rgb,vec3(.047,.105,.081)*(.86+.32*pitting),oxidation);
+     ripple=vec2(pitting,grain(local*512.+15.)*micro)*(.043+.077*oxidation);
+     scatter=.24+.13*stain+.43*oxidation;
    }
-   float wet=damp*(.12+.88*Nw.z);
+   float wet=mix(courtWet,1.,damp)*(.12+.88*Nw.z);
    if(k==6||k==12||k==8||k==9)rgb*=1.-wet*.31;
    diffuseColor.rgb=mix(rgb,vec3(dot(rgb,vec3(.299,.587,.114))),.093);
    if(k==3)totalEmissiveRadiance=vec3(1.,.364,.058)*(.35+4.4*dusk);
@@ -194,6 +270,10 @@ export function pigment(tone,flat,ground){
    #include <lights_phong_fragment>
    material.specularColor=k==2?rgb*.89:(k==5?vec3(.27):vec3((k==11?.135:k==7?.033:k==6?.017:.005)*(1.63-1.42*scatter)+wet*(k==6?.22:k==8?.1:.012)));
    material.specularShininess=k==2?50.:(k==5||k==11?78.:(26.+wet*31.));
+   if(k==14&&(atGate||world.y>400.)){
+     material.specularColor=rgb*(.48-.34*oxidation);
+     material.specularShininess=mix(108.,24.,clamp(scatter+oxidation,0.,1.));
+   }
    if(k==15){material.specularColor=vec3(.0436);material.specularShininess=145.;}
    if(k==17){material.specularColor=vec3(gl_FrontFacing?.027:.012);material.specularShininess=gl_FrontFacing?63.:27.;}
   `).replace('#include <opaque_fragment>',`
@@ -289,12 +369,17 @@ export function pigment(tone,flat,ground){
     float opening=smoothstep(.13,.59,abs(R.x))*smoothstep(.04,.45,R.z)*(1.-roof);
     field+=vec3(.78,.86,1.)*(opening*.71+rim*.64);
     field=mix(field,vec3(.092,.043,.028),roof);
-    if(world.y>400.){
+    if(atGate){
+      float skyLobe=smoothstep(-.12,.27,R.z);
+      field=mix(vec3(.30,.21,.14),vec3(.46,.57,.69),skyLobe);
+      field+=vec3(.72,.79,.84)*(1.-roof)*skyLobe*smoothstep(.38,.89,abs(R.x));
+      field+=vec3(.71,.57,.39)*rim;
+    }else if(world.y>400.){
       field=mix(vec3(.39,.28,.18),vec3(.36,.47,.51),horizon);
       field+=vec3(.72,.81,.87)*(smoothstep(.54,.81,abs(R.x))*(1.-roof)+.45*rim);
       field*=1.-.65*roof;
     }
-    vec3 metal=rgb*(field+spark*1.91)*(1.-.61*dusk);
+    vec3 metal=rgb*(field+spark*1.91*(1.-.92*overcast)*(1.-.71*damp))*(1.-.74*dusk);
     outgoingLight=outgoingLight*(.22+.32*oxidation)+metal*(1.-.87*oxidation);
   }
   if(k==15&&distanceEye<3.){
@@ -329,6 +414,25 @@ export function pigment(tone,flat,ground){
     float sheltered=(1.-smoothstep(4.82,5.81,hall.x))*(1.-smoothstep(6.67,8.11,hall.y))*(1.-smoothstep(7.61,8.52,world.z));
     float lightgate=.35+.37*exp(-.48*abs(hall.y-4.2))+.07*grain(world*2.);
     outgoingLight*=mix(vec3(1.),vec3(1.04,.96,.82)*lightgate,sheltered);
+  }
+  if(atGate && distanceEye<135.){
+    vec2 xy=abs(gPalace.xy);
+    float reach=1.-smoothstep(55.,135.,distanceEye);
+    float middle=(1.-smoothstep(9.5,12.4,xy.x))*(1.-smoothstep(5.6,7.8,xy.y));
+    // Indirect light above the terrace, occluded towards the wall.
+    float nearEave=(1.-smoothstep(.65,4.6,abs(xy.y-5.19)))*middle;
+    float h=smoothstep(.66,2.88,gPalace.z)*(1.-smoothstep(6.135,6.55,gPalace.z));
+    float radiance=(nearEave*.62+.18*middle)*h;
+    outgoingLight+=rgb*vec3(.59,.48,.36)*radiance*(1.-dusk)*reach;
+    float foot=1.-smoothstep(0.,.29,abs(gPalace.z-.77));
+    vec2 delta=vec2(min(abs(xy.x-2.40),min(abs(xy.x-6.24),abs(xy.x-10.08))),min(abs(xy.y-4.83),abs(xy.y-2.367)));
+    float socket=1.-smoothstep(.16,.83,length(delta));
+    float wall=(1.-smoothstep(.22,1.41,xy.y))*smoothstep(6.,6.5,xy.x);
+    float stepShadow=(1.-smoothstep(0.,.37,abs(gPalace.y+8.915)))*(1.-smoothstep(.01,.21,gPalace.z))*(1.-smoothstep(6.45,6.95,xy.x));
+    vec2 dst=max(vec2(abs(xy.x-8.34)-1.02,abs(gPalace.y+7.47)-1.285),vec2(0.));
+    float plinth=(1.-smoothstep(.004,.49,length(dst)))*(1.-smoothstep(.01,.32,gPalace.z));
+    float recess=(1.-smoothstep(0.,.12,abs(gPalace.z-5.01)))*middle;
+    outgoingLight*=1.-reach*min(.62,.51*foot*socket+.25*foot*wall+.33*stepShadow+.54*plinth+.17*recess);
   }
   if(k==10)outgoingLight+=rgb*.2;
   if(k==19)outgoingLight=mix(vec3(.024,.096,.10),vec3(.043,.11,.141),.5+grain(world*.018))*(1.-.93*dusk);

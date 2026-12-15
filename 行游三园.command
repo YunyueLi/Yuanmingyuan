@@ -4,5 +4,6 @@ cd "${0:A:h}" || exit 1
 if command -v python3 >/dev/null; then
   exec python3 -B tour/site.py --open
 else
-  /usr/bin/open index.html
+  print -u2 '需要 Python 3.10 或更新版本。'
+  exit 1
 fi

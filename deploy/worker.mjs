@@ -58,7 +58,8 @@ async function pump(first,writer,env,url,file,from,to){
  }
 }
 
-export async function serve(request,env,videos=catalog.files){
+const streams={...catalog.files,...catalog.geometry,...catalog.photos}
+export async function serve(request,env,videos=streams){
  const url=new URL(request.url)
  if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}})
  if(url.pathname==='/'){
@@ -69,7 +70,8 @@ export async function serve(request,env,videos=catalog.files){
  try{name=decodeURIComponent(url.pathname)}catch{return new Response(null,{status:400})}
  if(!Object.hasOwn(videos,name))return new Response(null,{status:404})
  const file=videos[name],etag='"'+file.sha+'"'
- const headers=new Headers({'Accept-Ranges':'bytes','Content-Type':'video/mp4','Cache-Control':'public, max-age=0, must-revalidate','ETag':etag,'X-Content-Type-Options':'nosniff','Content-Disposition':'inline'})
+ const type=name.endsWith('.png')?'image/png':name.endsWith('.js')?'text/javascript; charset=utf-8':'video/mp4'
+ const headers=new Headers({'Accept-Ranges':'bytes','Content-Type':type,'Cache-Control':'public, max-age=0, must-revalidate','ETag':etag,'X-Content-Type-Options':'nosniff','Content-Disposition':'inline'})
  const match=request.headers.get('If-None-Match')
  if(match==='*'||match?.split(',').some(v=>v.trim().replace(/^W\//,'')===etag))return new Response(null,{status:304,headers})
  const guard=request.headers.get('If-Range')

@@ -280,23 +280,7 @@ def bracket(m,x,y,z,scale=1.):
         m.tube(red2,(0,-.019,.05*scale),(0,-.61*scale,.302*scale),.087*scale,6)
         m.box(ochre,0,-.589*scale,.317*scale,.15*scale,.077*scale,.116*scale)
 
-def painted(m,x,y,z,w,big=True):
-    with m.at(x,y,z):
-        h=.58 if big else .364
-        m.box(ink,0,0,0,w,.288,h)
-        for s in [-1,1]:
-            m.box(teal,0,0,s*h*.427,w,.305,.052)
-            m.box(ochre,0,-.157,s*h*.331,w,.017,.018)
-            m.box(teal,s*.332*w,-.151,0,.234*w,.029,.49*h)
-            if big:
-                for j in range(3):
-                    k=(j-1)*.074*w
-                    m.tube(gold,(s*.333*w+k,-.167,0),(s*.333*w+k,-.182,0),h*.156,8)
-        if big:
-            for k in [-1,1]:
-                m.line(ochre,[(-w*.223,-.159,0),(-w*.16,-.159,k*h*.222),(w*.16,-.159,k*h*.222),(w*.223,-.159,0)],.014,6)
-                m.line(gold,[(-w*.092,-.164,0),(0,-.164,k*.087),(w*.092,-.164,0)],.012,6)
-        m.box(red2,0,.003,-h*.54,w,.24,.092)
+from xuanzi import painted
 
 def post(m,x,y,h,r,col):
     m.box(limestone,x,y,.067,r*3.61,r*3.61,.134)
@@ -327,7 +311,7 @@ def plaque(m,x,y,z,w,h):
             m.box(gold,x+k*(w/2-.064-i*.052),y-.146,z,.041-i*.023,.033,h-.102-i*.098)
 
 def script(text,x,y,z,size):
-    paths=([getenv('YMY_FONT')] if getenv('YMY_FONT') else [])+glob('/System/Library/AssetsV2/com_apple_MobileAsset_Font*/*/AssetData/BiauKai.ttc')+glob('/System/Library/Fonts/Supplemental/Kaiti.ttc')+glob('/System/Library/Fonts/Supplemental/Songti.ttc')
+    paths=([getenv('YMY_FONT')] if getenv('YMY_FONT') else [])
     if not paths:raise RuntimeError('请把本机可用楷体字体路径设为 YMY_FONT')
     data=bpy.data.curves.new(text,'FONT')
     data.font=bpy.data.fonts.load(paths[0],check_existing=True)
@@ -565,126 +549,13 @@ def returns():
         row(k*35.4,-538.12,12,-k*pi/2,[1,4,7,10],label+'内直廊')
         row(k*46.6,-520.52,6,pi,[1,4],label+'内转角')
 
-def oval(m,mat,x,y,z,a,b,c,n=9,r=7):
-    pts=[]
-    for i in range(r+1):
-        h=pi*(-.497+.994*i/r)
-        for j in range(n):
-            t=j*tau/n
-            pts.append((x+a*cos(t)*cos(h),y+b*sin(t)*cos(h),z+c*sin(h)))
-    k=m.verts(pts)
-    for i in range(r):
-        for j in range(n):
-            a0=k+i*n+j;a1=k+i*n+(j+1)%n
-            m.face(mat,(a0,a1,a1+n,a0+n),True)
-
-def spiral(m,x,y,z,theta,sense):
-    # Cast spiral bosses on the lion's mane. Three-sided section, tapered at its heart.
-    last=None
-    for i in range(18):
-        u=i/17
-        t=sense*(1.57+8.97*u)
-        rr=.12-.113*u
-        rise=.059+sqrt(max(0.,.0138-rr*rr))
-        r=.019-.009*u
-        def pt(d,h):
-            a=(rr+d)*cos(t);b=(rr+d)*sin(t)
-            return (x+cos(theta)*a+sin(theta)*(rise+h),y-sin(theta)*a+cos(theta)*(rise+h),z+b)
-        base=m.verts([pt(-r,0),pt(r,0),pt(0,r)])
-        if last is not None:
-            for j in range(3):
-                f=(last+j,last+(j+1)%3,base+(j+1)%3,base+j)
-                m.face(warm,f if sense<0 else f[::-1],True)
-        last=base
-
 def lions():
-    # Sculptural studies of the post-1763 pair. Dimensions include paws and manes.
-    for sign in [-1,1]:
-        m=Mesh()
-        for z,h,w,d,col in [(.072,.164,2.02,2.57,limestone),(.202,.10,1.88,2.40,stones[1]),(.385,.288,1.697,2.15,limestone),
-                              (.565,.089,1.847,2.31,stones[3]),(.666,.134,1.96,2.44,limestone),(.75,.096,2.04,2.56,paving[0])]:
-            m.box(col,0,0,z,w,d,h)
-        for k in [-1,1]:
-            for j in range(9):
-                with m.at(x=(j-4)*.18,y=k*1.113,z=.36,a=pi/4):
-                    m.box(stones[1],0,0,0,.114,.12,.182)
-        with m.at(z=.80):
-            def bulge(x,y,z,a,b,c,col=patina):oval(m,col,x,y,z,a,b,c,12,8)
-            bulge(0,.25,.94,.586,.657,.824)
-            bulge(0,-.12,1.284,.637,.56,.633)
-            for s in [-1,1]:
-                bulge(s*.491,.375,.526,.333,.48,.467)
-                bulge(s*.521,.48,.154,.304,.429,.161)
-                m.tube(patina,(s*.415,-.186,1.22),(s*.448,-.567,.228 if s==sign else .447),.220,11,.146)
-                lift=0 if s==sign else .381
-                bulge(s*.44,-.673,.155+lift,.238,.294,.146)
-                for i in range(-2,3):bulge(s*.445+i*.071,-.894,.122+lift,.059,.099,.092)
-                for i in range(7):
-                    bulge(s*.60,-.319+i*.14,.882+.094*sin(i*.91),.086,.122,.146,bronze)
-            if sign>0:
-                bulge(-.44,-.69,.22,.24,.247,.22,bronze)
-                for i in range(6):
-                    with m.at(-.44,-.69,.22,a=pi*i/6):
-                        m.line(patina,[(0,.247*cos(t),.226*sin(t)) for t in repeat(0,tau,12)],.013,5)
-            else:
-                bulge(.435,-.701,.251,.211,.218,.229)
-                bulge(.482,-.892,.181,.175,.154,.16,bronze)
-            bulge(0,-.278,1.848,.529,.492,.487)
-            for j in range(5):
-                h=1.61+j*.148
-                for t in repeat(-2.18+j*.14,2.18-j*.14,12):
-                    a=.606-.041*abs(j-2)
-                    b=.532-.037*abs(j-2)
-                    x=sin(t)*a;y=-.204+cos(t)*b
-                    oval(m,reed,x,y,h,.147,.141,.144,8,6)
-                    oval(m,patina,x+sin(t)*.063,y+cos(t)*.063,h+.007,.118,.117,.12,8,6)
-                    spiral(m,x,y,h,t,1 if t>0 else -1)
-            for s in [-1,1]:
-                bulge(.491*s,-.497,2.116,.19,.164,.208)
-                bulge(.471*s,-.586,2.112,.129,.11,.131,reed)
-                spiral(m,s*.474,-.518,2.119,2.69*s,s)
-                for j in range(4):
-                    m.line(warm,[(s*(.052+.39*t),-.786+.135*t*t,2.106+.029*j+.066*sin(4.2*t)-t*.062) for t in repeat(0,1,7)],.016,5)
-                    m.line(warm,[(s*(.251+.251*t),-.931+.235*t*t,1.818-.031*j-.066*sin(3.4*t)+t*.094) for t in repeat(0,1,6)],.014,5)
-                bulge(s*.217,-.711,1.97,.166,.117,.112,bronze)
-                bulge(s*.224,-.796,1.97,.091,.073,.084,patina)
-                bulge(s*.223,-.852,1.977,.048,.028,.047,dark)
-                bulge(s*.259,-.712,2.071,.221,.088,.073)
-                bulge(s*.197,-.812,1.806,.206,.147,.144)
-                m.tube(paving[2],(s*.221,-.868,1.744),(s*.193,-.873,1.598),.041,7,.003)
-                bulge(s*.398,-.628,1.707,.125,.126,.197)
-                bulge(.074*s,-.953,1.868,.044,.026,.031,reed)
-                bulge(.25*s,-.735,1.50,.131,.094,.067,patina)
-                bulge(s*.09,-.978,1.889,.029,.023,.013,warm)
-                for i in range(5):
-                    x=.112+.05*i
-                    bulge(s*x,-.937+.022*cos(i*2.1),1.826+i*.008,.015,.012,.014,reed)
-                # Relief follows the tapered foreleg instead of a separate straight overlay.
-                start=Vector((s*.415,-.186,1.22))
-                limb=Vector((s*.448,-.567,.228 if s==sign else .447))-start
-                normal=limb.cross(Vector((1,0,0))).normalized()
-                tangent=normal.cross(limb).normalized()
-                for j in range(4):
-                    def mark(t):
-                        a=s*(.21+.161*j+.129*sin(10.4*t))
-                        return tuple(start+limb*t+(normal*cos(a)+tangent*sin(a))*(.215-.074*t))
-                    m.line(warm,[mark(t) for t in repeat(.094,.82,9)],.011,5)
-            bulge(0,-.844,1.875,.156,.12,.097,bronze)
-            bulge(0,-.85,1.608,.172,.078,.038,reed)
-            bulge(0,-.749,1.669,.323,.152,.159,dark)
-            bulge(0,-.782,1.555,.337,.147,.103)
-            for i in range(9):
-                t=(i-4)*.195
-                bulge(.64*sin(t),-.127-.592*cos(t),1.439-.164*cos(t),.062,.068,.073)
-            m.spin(reed,0,-.746,[(.894,.031),(.99,.141),(1.14,.089),(1.21,.035)],10)
-            for z,r in [(.981,.131),(1.018,.136),(1.106,.107)]:m.spin(warm,0,-.746,[(z-.011,r),(z+.012,r)],12)
-            for t in repeat(0,tau,9):
-                x=.079*cos(t);y=-.746+.079*sin(t)
-                m.line(warm,[(x,y,1.187),(x*1.8,y+(y+.746)*.75,1.01),(x*.79,y,.932)],.012,5)
-            m.line(patina,[(.36*sin(t),.91-.089*cos(t),.76+.364*cos(t)) for t in repeat(0,1.87*pi,18)],.108,8)
-        finish(m,'烧古铜狮  '+('东' if sign>0 else '西'),sign*8.34,Y1-7.47)
+    from gate_lions import build as cast_lions
+    return cast_lions()
+
 
 def build():
     rnd.seed(1737)
     grade();yard();gatehouse(False);gatehouse(True);walls();offices();returns();lions()
+    import gate_finish;gate_finish.build()
     return group(COL)

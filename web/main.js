@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {shutter} from './capture.js'
 import {neighbourhood} from './districts.js'
 import {treeCover} from "./underleaf.js"
 import {sundial} from './sundial.js'
 import {breeze} from './breeze.js'
 import {room,adaptation} from './skyroom.js'
 import {walks} from './walks.js'
+import {openPreferences} from './settings.js'
 import {followTraveller} from './traveller.js'
 import {lanes,passage} from './guide.js'
 import {acousticField} from './acoustics.js'
@@ -31,7 +33,10 @@ cam.up.set(0,0,1)
 const tone={value:0}, delay=ms=>new Promise(r=>setTimeout(r,ms))
 const find=id=>destinations.find(e=>e.id===id), key=(k,v)=>{try{return v===undefined?localStorage.getItem('yuan.'+k):localStorage.setItem('yuan.'+k,v)}catch{}}
 const img=name=>'<svg aria-hidden="true"><use href="#'+name+'"/></svg>'
-for(const b of $$('[data-icon]')){b.insertAdjacentHTML('afterbegin',img(b.dataset.icon));if(b.title)b.setAttribute('aria-label',b.title)}
+for(const b of $$('[data-icon]')){b.insertAdjacentHTML('afterbegin',img(b.dataset.icon));if(b.title){
+ b.setAttribute('aria-label',b.title)
+ if(b.closest('#hud'))b.removeAttribute('title')
+}}
 let render, atlas, lastArrival, lastTip, quality=key('quality')||'auto', resolution=1, moving=false, dusk=0, dirty=true, current, manual=false, audio=false, ready=false, busy=false
 let stats={fps:0}, destination,hour=0,transition=0
 const solar=sundial((state,label)=>{
@@ -156,7 +161,7 @@ async function go(d,run){
  await delay(105);$('shutter').style.opacity=0;busy=false;return true
 }
 function note(){
- free()
+ free();$('sheet').removeAttribute('aria-labelledby')
  const d=current,doc=Object.entries({
   '扇子湖':'fan westLake stele','扇湖草木':'eastLake','正觉寺':'temple wisdom','西山地形':'west','近邻':'xing','大宫门':'gate inner','正大光明':'hall throne','东岸':'east','蓬岛瑶台':'fuhai isles isleBridge','九洲清晏':'cross three ferry nine','西洋楼':'fountain cascade upper','机汲与锡海':'cistern pump','绮春园新景':'qGate yinghui','海岳开襟':'moon moonBoat peak westStair changchun','方壶胜境':'heaven haven spring heavenUp havenBoat','鉴碧亭':'qichun jade','万方安和':'shore roof hallway bridge pond lotus'
  }).find(([k,v])=>v.split(' ').includes(d.id))?.[0]
@@ -168,44 +173,11 @@ function options(){
  free()
  const guide=m.mode==='walk'&&m.resumePath?.rejoin?m.resumePath:null
  const routeAction=m.trip?'停下引路':guide?'续行　'+guide.label:(lanes[m.id]||lanes.gate)[0]
- const climates=hours.map((a,i)=>'<button data-season="'+i+'" aria-pressed="'+(i===hour&&!solar.state)+'"><small>'+a.label+'</small><b>'+a.name+'</b></button>').join('')
- const shortcuts=[['WASD','行走'],['Shift','加速'],['拖动','环顾'],['双击','跟随鼠标'],['滚轮','变焦'],['Esc','释放鼠标'],['1 2 3','步行、泛舟、飞行'],['C','人眼与随行视角'],['Q E','下降或升高'],['M','舆图'],['N','行游录'],['V','格物'],['P','取景'],['R','回到起点'],['F','交互']]
- const bindings=shortcuts.map(([cmd,verb])=>'<div><kbd>'+cmd+'</kbd>'+verb+'</div>').join('')
- $('read').innerHTML=`<div class="kicker">行游圆明三园</div><h2>游览设置</h2>
- <div id="seasons">${climates}</div>
- <div class="preferences">
-  <button id="dayFlow"><svg><use href="#sun"/></svg>调整日影与时辰<kbd>L</kbd></button>
-  <label class="row">画质<select id="quality"><option value="auto">随帧率调整</option><option value="high">精细</option><option value="low">轻量</option></select></label>
-  <label class="row">行进速度<input type="range" min=".65" max="3" step=".05" id="pace"><output id="paceRead" for="pace"></output></label>
-  <label class="row">转向灵敏度<input type="range" min=".001" max=".007" step=".00005" id="look"><output id="lookRead" for="look"></output></label>
-  <button id="baseline">恢复默认速度与转向</button>
-  <button id="route" class="solid">${routeAction}　J</button>
-  <div class="minor"><button id="wide">切换全屏</button><button id="hide">隐去界面　H</button></div>
- </div>
- <section class="bindings">
-  <h3>行游按键</h3><div>${bindings}</div>
-  <small>引路时按空格停步，WASD 接手，回到原路按 J 续行。手柄用双摇杆移动和环顾，RB 加速，A 交互。</small>
- </section>`
- for(let b of $$('[data-season]'))b.onclick=()=>{timeOfDay(+b.dataset.season);close()}
- $('dayFlow').onclick=()=>{close();action('solar')}
- $('quality').value=quality
- $('quality').onchange=e=>{quality=e.target.value;key('quality',quality);resolution=1;resize()}
- const defaults={pace:1,look:.00265}
- function display(id){
-   const value=(m[id]/defaults[id]).toFixed(2)+'×'
-   $(id+'Read').value=value
-   $(id).setAttribute('aria-valuetext',value)
-   $(id).style.setProperty('--level',100*(m[id]-Number($(id).min))/($(id).max-$(id).min)+'%')
- }
- for(const id of Object.keys(defaults)){
-   $(id).value=m[id];display(id)
-   $(id).oninput=e=>{m[id]=+e.target.value;key(id,m[id]);display(id)}
- }
- $('baseline').onclick=()=>{for(const [id,value] of Object.entries(defaults)){
-   m[id]=value;$(id).value=value;key(id,value);display(id)
- }}
- $('wide').onclick=()=>{close();action('full')};$('route').onclick=()=>{close();action('tour')};$('hide').onclick=()=>{close();action('hide')}
- $('sheet').showModal()
+ openPreferences({
+  m,hours,hour,quality,routeAction,custom:!!(solar.state||projectedLight),
+  save:key,selectLight:timeOfDay,invoke:action,close,
+  setQuality(value){quality=value;key('quality',quality);resolution=1;resize()}
+ })
 }
 async function excursion(id='gate',offset=0){
  if(m.trip){m.takeOver();tell('自由行走　回到原路按 J 续行');return}
@@ -237,7 +209,7 @@ menu.addEventListener('keydown',e=>{
 })
 function photo(){
  const enter=$('photo').hidden
- $('photo').hidden=!enter;body.classList.toggle('clear',enter);manual=enter
+ $('photo').hidden=!enter;body.classList.toggle('clear',enter);manual=enter;$('hud').inert=enter
  $('angle').value=m.fy;stage.focus()
  if(enter){
    const d=find(m.id)
@@ -286,11 +258,15 @@ function action(id){
 for(const b of $$('[data-act]'))b.onclick=()=>action(b.dataset.act==='day'?'solar':b.dataset.act)
 $('angle').oninput=e=>m.fy=+e.target.value
 $('ev').oninput=()=>dirty=true
-$('lines').onclick=()=>$('grid').hidden=!$('grid').hidden
+$('lines').onclick=()=>{
+ $('grid').hidden=!$('grid').hidden
+ $('lines').setAttribute('aria-pressed',String(!$('grid').hidden))
+}
 let capture=null
 function focusMeters(){
  const r=Math.exp(+$('distance').value)
  $('focusvalue').textContent=(r<10?r.toFixed(1):Math.round(r))+' m'
+ $('distance').setAttribute('aria-valuetext',$('focusvalue').textContent)
  return r
 }
 $('distance').oninput=()=>{focusMeters();dirty=true}
@@ -298,7 +274,7 @@ $('snap').onclick=()=>capture?.()
 $('local').onclick=note;$('interact').onclick=()=>action('context')
 for(const d of $$('dialog:not(#library)')){
  d.querySelector('.x').onclick=close;d.oncancel=e=>{e.preventDefault();close()}
- d.onclick=e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.x||e.clientY<r.y||e.clientX>r.right||e.clientY>r.bottom)close()}}
+ d.onclick=e=>{if(e.target===d){if(d===$('sheet')&&$('prefTitle')){close();return}const r=d.getBoundingClientRect();if(e.clientX<r.x||e.clientY<r.y||e.clientX>r.right||e.clientY>r.bottom)close()}}
 }
 const noLock=()=>tell('浏览器未能锁定鼠标，按住拖动可环顾')
 stage.ondblclick=()=>{
@@ -314,7 +290,7 @@ document.addEventListener('pointerlockchange',()=>{
  else if(m.active)m.stop()
 })
 window.addEventListener('keydown',e=>{
- if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||!ready)return
+ if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||!ready||$('splash')?.classList.contains('admit'))return
  if($('library').open)return
  if(solar.open()&&e.code==='KeyL'){e.preventDefault();close();return}
  if(menu.open&&['KeyV','KeyM','KeyN','KeyJ','KeyG','KeyF','KeyP'].includes(e.code)){close()}
@@ -333,10 +309,17 @@ function context(){
  if(next===destination)return
  destination=next;$('interact').innerHTML=next?(m.mode==='walk'?'登舟':'登岸')+'　<kbd>F</kbd>':''
 }
+// Only the offline camera requests this path. Live framerate adaptation
+// and the user's quality preferences remain independent.
+const filmWidth=window.__gardenFilm?.width
+const production=filmWidth===3840||filmWidth===1920
 let idleSharp=true, lastTravel=-Infinity, wasTravelling=false, appliedScale=1, scaledAt=-Infinity
 function fitBuffer(scale){
  const cap=quality==='high'?4400000:quality==='low'?940000:2210000
- const ratio=Math.min(devicePixelRatio,Math.sqrt(cap/(innerWidth*innerHeight)))*scale
+ // In precise mode resolve narrow leaves and lattice edges above CSS
+ // resolution on 1x monitors too. Retain the existing 4.4 MP ceiling.
+ const density=quality==='high'?Math.max(1.5,devicePixelRatio):devicePixelRatio
+ const ratio=production?filmWidth/innerWidth:Math.min(density,Math.sqrt(cap/(innerWidth*innerHeight)))*scale
  render.setDrawingBufferSize(innerWidth,innerHeight,ratio)
  appliedScale=scale
 }
@@ -363,19 +346,34 @@ async function boot(){
  render.toneMapping=T.ACESFilmicToneMapping
  const sun=new T.DirectionalLight(0xffe1b5,2.63),ambient=new T.HemisphereLight(0xd8e8ff,0xffd9ad,1.37)
  ambient.position.set(0,0,1);scene.add(sun,sun.target,ambient);sun.castShadow=true
- sun.shadow.mapSize.setScalar(2048);sun.shadow.bias=-.00032;sun.shadow.normalBias=.035
+ sun.shadow.mapSize.setScalar(production?4096:2048);sun.shadow.bias=-.00032;sun.shadow.normalBias=.035
  const sc=sun.shadow.camera;Object.assign(sc,{left:-43,right:43,bottom:-43,top:43,near:.5,far:260});sc.updateProjectionMatrix()
  const zodiac=waterclock(),spray=fountains(scene,tone,render),sky=heavens(scene,tone),water=pond(scene,tone,quality,store.grids),fog=scene.fog=new T.FogExp2(0xc5d6db,.0025)
  const illuminate=skyLight(sun,ambient,fog,tone);await surfaces()
+ const lightRay=new T.Vector3(),shadowX=new T.Vector3(),shadowY=new T.Vector3()
+ // Align both light-plane coordinates to texels. Translate both endpoints
+ // equally to preserve the solar direction and propagation distance.
+ function alignSun(){
+   const target=sun.target.position,step=2*sc.right/sun.shadow.mapSize.x
+   lightRay.subVectors(sun.position,target).normalize()
+   shadowX.crossVectors(sc.up,lightRay).normalize()
+   shadowY.crossVectors(lightRay,shadowX).normalize()
+   for(const axis of [shadowX,shadowY]){
+     const v=target.dot(axis),delta=Math.round(v/step)*step-v
+     target.addScaledVector(axis,delta)
+     sun.position.addScaledVector(axis,delta)
+   }
+ }
  loader(scene,tone);resize();window.addEventListener('resize',resize)
  const params=new URLSearchParams(location.search)
  const prior=!location.search&&history.state?.frameSource
+ const titleVisit=!prior&&!location.hash&&(!location.search||params.has('title'))
  const source=prior?new URLSearchParams(prior):params
  const mediaEntry=takePosition(source)
  const saved=!mediaEntry&&params.has('resume')&&readBookmark()
  const entry=prior&&history.state.away?null:mediaEntry,guided=params.get('walk')
  const origin=saved?.xyz||entry?.stop.view||(find(guided)||find(location.hash.slice(1))||find('shore')).view
- const stream=body.hasAttribute('data-stream')&&!params.has('negative')&&!params.has('study')
+ const stream=!production&&body.hasAttribute('data-stream')&&!params.has('negative')&&!params.has('study')
  const keys=['beds','walk','axis',...['walk_isle','walk_nine','walk_west','walk_jade'].filter((_,i)=>YMY.packs.includes('region'+(i+15))),...(YMY.packs.includes('region20')?['walk_fanghu']:[]),...(YMY.packs.includes('region21')?['walk_moon']:[]),...(YMY.packs.includes('region26')?['walk_qichun']:[]),...(YMY.packs.includes('region30')?['walk_xing']:[]),...(YMY.packs.includes('region35')?['walk_fan']:[]),...(YMY.packs.includes('region36')?['walk_temple']:[]),...YMY.packs.filter(k=>k!=='base')]
  district=neighbourhood(keys,pack,m.p,(k,complete)=>{
    if(!ready)return
@@ -497,16 +495,17 @@ async function boot(){
   moving=diff||dirty||m.vel.lengthSq()>0
   const rotateInPlace=moving&&quality==='auto'&&!study.active&&$('photo').hidden&&!dirty&&!fade&&lastEye.equals(cam.position)
   lastEye.copy(cam.position)
-  if(moving||shadowFrame){
+  const wheelShadow=turnWheels(store.layers.region28,time,m.p)
+  if(moving||shadowFrame||wheelShadow){
    const z=m.p.z,q=quality==='high'?1:quality==='low'?.44:.76
    // Keep a sub-millimetre footprint on close studies. The water, object
    // and its shadow caster stay in the same world as the free camera.
    const macro=study.active?(study.focus<1.43?study.pivot:null):entryFocus?.distance<1.43&&entryFocus.eye.distanceToSquared(m.p)<.19?entryFocus.pivot:null
    const span=macro?(study.active?study.focus:entryFocus.distance)*.82+.22:43
-   const shadow=center.distanceToSquared(m.p)>210||dirty||fade||sc.right!==span
+   const shadow=wheelShadow||center.distanceToSquared(m.p)>210||dirty||fade||sc.right!==span
    if(sc.right!==span){
      Object.assign(sc,{left:-span,right:span,bottom:-span,top:span})
-     sun.shadow.normalBias=span*.00081;sun.shadow.bias=-span*.00000744
+     sun.shadow.normalBias=span*(production?.00051:.00081);sun.shadow.bias=-span*(production?.0000043:.00000744)
      sc.updateProjectionMatrix()
    }
    if(shadow){
@@ -515,6 +514,7 @@ async function boot(){
     render.shadowMap.needsUpdate=true
    }
    illuminate(solar.state||projectedLight||hour,z,first||!transition?1:1-Math.exp(-5.*dt))
+   if(shadow)alignSun()
    sky.position.copy(m.p)
    // A shadow pass needs geometry behind us. Drop it from the next beauty pass.
    ranges(cam,q,shadow&&z<68,null,rotateInPlace);shadowFrame=shadow&&z<68
@@ -526,10 +526,19 @@ async function boot(){
   render.toneMappingExposure=1.03*2**(Number($('ev').value)+(study.active?.22:correction))
   const branch=zodiac(time,m.p)
   if(audio)acoustics.update(time,branch,dusk)
-  if(turnWheels(store.layers.region28,time,m.p))render.shadowMap.needsUpdate=true
   breeze(time,!study.active&&$('photo').hidden&&!recording&&quality!=='low')
   spray(time,m.p,branch);water(time,m.p,moving,quality==='low',quality,m,store.boats,study.active,rotateInPlace)
-  if(study.active&&optical)opticsPass(stage.width,stage.height,study.focus,18/(cam.aspect*Math.tan(Math.PI*cam.fov/360)),study.focus<1.4?9:3.8)
+  if(production&&optical&&window.__gardenFilm.rolling){
+    const photo=!$('photo').hidden
+    const focus=study.active?study.focus:photo?Math.exp(+$('distance').value):m.id==='gate'?23:m.id==='pond'?16:m.id==='heaven'?64:24
+    const stop=study.active?(study.focus<1.4?9:4):photo?2.8:5.6
+    const sunVolume=study.active?.10:(projectedLight?.dust??.22)*(1-dusk)
+    const exposure=study.active?.04:m.id==='heaven'?-.60:m.id==='fountain'?-.44:m.id==='gate'?-.18:-.16
+    render.toneMappingExposure*=2**(exposure*(1-.88*dusk))
+    const count=8
+    stats.filmSamples=filmExpose(stage.width,stage.height,focus,stop,sunVolume,count)
+  }
+  else if(study.active&&optical)opticsPass(stage.width,stage.height,study.focus,18/(cam.aspect*Math.tan(Math.PI*cam.fov/360)),study.focus<1.4?9:3.8)
   else if(!$('photo').hidden&&optical)opticsPass(stage.width,stage.height,Math.exp(+$('distance').value),18/(cam.aspect*Math.tan(Math.PI*cam.fov/360)),2.8)
   else if(optical&&entryFocus?.distance<1.43&&entryFocus.eye.distanceToSquared(m.p)<.19){
     const axis=cam.getWorldDirection(new T.Vector3())
@@ -545,9 +554,24 @@ async function boot(){
    // per-frame shadow regeneration while the opening screen leaves.
    transition=0
    first=false;ready=true;$('loading').textContent='入园';$('bar').style.width='100%'
-   setTimeout(()=>{$('splash').classList.add('fade');$('splash').inert=true;stage.focus()},140)
-   setTimeout(()=>{$('splash').remove();district.begin()},1500)
-   setTimeout(()=>$('clue').classList.add('quiet'),12500)
+   const splash=$('splash'),enter=$('enterGarden')
+   function begin(){
+    if(splash.inert)return
+    splash.classList.add('fade');splash.inert=true
+    $('hud').inert=false;stage.inert=false;m.active=true;stage.focus()
+    setTimeout(()=>{splash.remove();district.begin()},880)
+    setTimeout(()=>$('clue').classList.add('quiet'),4450)
+   }
+   if(titleVisit){
+    // A direct visit reveals the title. Deep links enter their exact view immediately.
+    free();$('hud').inert=true;stage.inert=true
+    splash.classList.add('admit');enter.hidden=false
+    enter.onclick=begin
+    enter.focus({preventScroll:true})
+    const delayStart=params.has('title')?null:setTimeout(begin,4200)
+    splash.addEventListener('keydown',()=>clearTimeout(delayStart),{once:true})
+    splash.addEventListener('pointerdown',()=>clearTimeout(delayStart),{once:true})
+   }else setTimeout(begin,140)
   }
   if(sampleMotion&&raw<.26&&now*.001-epoch>1.25){measure+=raw;count++}
   if(measure>.95){
@@ -559,6 +583,8 @@ async function boot(){
  }
  const optical=render.extensions.has('EXT_color_buffer_float')
  const opticsPass=optics(render,scene,cam,sun)
+ const filmExpose=production&&shutter(cam,opticsPass)
+ if(production)room.useRoom.value=.74
  let begin,blink
  $('aimHint').hidden=!optical
  stage.addEventListener('pointerdown',e=>{begin=[e.clientX,e.clientY]})
@@ -593,7 +619,7 @@ async function boot(){
    resize();recording=false;$('snap').disabled=false
   }
  }
- function drawPlate({poses,premiere,lens,ev,night,time,width,height,first,a,b,mode,stop,near,indirect=0,rack}){
+ function drawPlate({poses,premiere,lens,ev,night,time,width,height,first,a,b,mode,stop,near,indirect=0,rack,lossless=false}){
   recording=true;room.useRoom.value=indirect;breeze(0,false)
   const n=poses.length
   if(first){
@@ -625,7 +651,7 @@ async function boot(){
     const focus=Math.hypot(xyz[3]-xyz[0],xyz[4]-xyz[1],xyz[5]-xyz[2])
     opticsPass(width,height,rack||focus,lens,stop||(focus<1.7?13:focus<8?3.4:4),false,j,n,premiere?(mode.dust??.25):0)
   }
-  return stage.toDataURL('image/jpeg',premiere?.99:.961)
+  return lossless?stage.toDataURL('image/png'):stage.toDataURL('image/jpeg',premiere?.99:.961)
  }
  window.garden={m,go,drawPlate,stats,store,render,cam,scene,floorAt,wet,stops:destinations,action,ready:()=>ready}
  requestAnimationFrame(frame)

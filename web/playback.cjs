@@ -2,14 +2,14 @@
 // Play the shipped files in real time. The media clock and compositor report different failures.
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs')
 const host='http://127.0.0.1:'+(process.env.PORT||18760)+'/'
-const executablePath=[process.env.CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/chromium','/usr/bin/google-chrome'].find(p=>p&&fs.existsSync(p))
+const executablePath=[process.env.CHROME,'/usr/bin/chromium','/usr/bin/google-chrome'].find(p=>p&&fs.existsSync(p))
 ;(async()=>{
  const browser=await chromium.launch({executablePath,args:['--mute-audio','--enable-gpu','--ignore-gpu-blocklist','--disable-background-timer-throttling']})
  try{
   const p=await browser.newPage({viewport:{width:1920,height:1080}})
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
-  for(let [film,w,h,n] of [['premiere',3840,1608,2160],['film',3840,1608,1500],['water',3840,2160,456],['springs',3840,1608,768]]){
+  for(let [film,w,h,n] of [['premiere',1920,1080,2160],['film',3840,1608,1500],['water',3840,2160,456],['springs',3840,1608,768]]){
    if(process.env.REEL&&film!==process.env.REEL)continue
    // A zero cue is a genuine frame bookmark. It must not autoplay on return.
    await p.goto(host+'gallery.html?t=0#'+film)

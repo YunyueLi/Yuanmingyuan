@@ -2,7 +2,7 @@
 // 浏览器独立上下文内验收藏景、天光、水钟、可动构件、音频和近景。关闭后不保留存档。
 const {chromium}=require('playwright-core'), assert=require('node:assert/strict'),fs=require('node:fs')
 const base='http://127.0.0.1:'+(process.env.PORT||18760)+'/'
-const exe=[process.env.CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/chromium','/usr/bin/google-chrome'].find(p=>p&&fs.existsSync(p))
+const exe=[process.env.CHROME,'/usr/bin/chromium','/usr/bin/google-chrome'].find(p=>p&&fs.existsSync(p))
 async function run(){
  const browser=await chromium.launch({executablePath:exe,args:['--ignore-gpu-blocklist','--enable-gpu','--mute-audio']})
  try{

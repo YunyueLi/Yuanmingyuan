@@ -135,7 +135,7 @@ def tablet(name,y,z,w,x=X,a=0,slab=False):
         m.box(ochre,s*(w/2-.047),-.077,0,.025,.019,h-.074)
         m.box(beam,s*w*.32,0,.489,.06,.072,.32)
     if not slab:end(m,name+'  素额框',x,y,z,a,b=.007)
-    fonts=[q.environ.get('YMY_FONT','')]+q.glob('/System/Library/AssetsV2/com_apple_MobileAsset_Font*/*/AssetData/BiauKai.ttc')+q.glob('/System/Library/Fonts/Supplemental/Kaiti.ttc')+q.glob('/System/Library/Fonts/Supplemental/Songti.ttc')
+    fonts=[q.environ.get('YMY_FONT','')]
     f=next((i for i in fonts if q.path.isfile(i)),None)
     if not f:raise ValueError('楷体缺失，请设置 YMY_FONT')
     cu=bpy.data.curves.new('额字','FONT');cu.font=bpy.data.fonts.load(f,check_existing=True)

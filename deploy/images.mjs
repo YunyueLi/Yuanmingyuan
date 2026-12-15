@@ -31,29 +31,39 @@ export function cleanJPG(b){
  throw Error('Truncated JPEG')
 }
 
-export function photos(keep){
+export function photos(keep,stream){
  const folder=path.join(root,'gallery'), originals=fs.readdirSync(folder).filter(n=>/^[\p{L}\d-]+\.png$/u.test(n))
  const memo=path.join(cache,'photos.json'),old=readJSON(memo)||{}
  const existing=p=>fs.existsSync(p)?signature(p):null
  let changed=0
  for(const file of originals){
   const src=path.join(folder,file),rel='gallery/'+file,view='preview/'+file.slice(0,-4)+'.webp'
-  const out=path.join(site,rel),preview=path.join(site,view),key='2:'+signature(src)
-  keep.add(rel);keep.add(view)
-  if(old[file]?.key===key&&old[file].png===existing(out)&&old[file].webp===existing(preview))continue
+  const out=path.join(site,rel),preview=path.join(site,view),key='3:'+signature(src)
+  const split=fs.statSync(src).size>25*1024**2
+  keep.add(view)
+  if(!split){
+   keep.add(rel)
+   if(old[file]?.key===key&&old[file].png===existing(out)&&old[file].webp===existing(preview))continue
+  }
   const clean=cleanPNG(fs.readFileSync(src))
   if(clean.readUInt32BE(16)!==3840||clean.readUInt32BE(20)!==2160)throw Error(rel+' 需要 4K 原图')
-  if(clean.length>25*1024*1024)throw Error('PNG size over 25 MiB')
-  write(out,clean)
+  if(split){
+   stream('/'+rel,clean)
+   if(existing(out)){
+    if(old[file]?.png!==existing(out))throw Error('Unexpected pre-existing photo '+rel)
+    fs.renameSync(out,path.join(cache,'previous-'+file))
+   }
+   if(old[file]?.key===key&&old[file].png===null&&old[file].webp===existing(preview))continue
+  }else write(out,clean)
   const temp=path.join(cache,'photo-'+process.pid+'.webp')
   fs.mkdirSync(cache,{recursive:true})
   try{
-   ff('-i',out,'-vf','scale=2048:1152:flags=lanczos','-map_metadata','-1','-c:v','libwebp','-threads:v','1',
+   ff('-i',split?src:out,'-vf','scale=2048:1152:flags=lanczos','-map_metadata','-1','-c:v','libwebp','-threads:v','1',
      '-pix_fmt','yuv420p','-quality','91','-compression_level','3','-frames:v','1',temp)
    if(signature(src)!==key.slice(2))throw Error(rel+' 构建时发生变化')
    write(preview,fs.readFileSync(temp))
   }finally{if(fs.existsSync(temp))fs.unlinkSync(temp)}
-  old[file]={key,png:signature(out),webp:signature(preview)}
+  old[file]={key,png:existing(out),webp:signature(preview)}
   write(memo,JSON.stringify(old))
   if(++changed%10===0)console.log('已更新',changed,'张照片')
  }

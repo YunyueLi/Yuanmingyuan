@@ -24,7 +24,9 @@ for obj in scene.objects:
         views[obj.name[len('巡景  '):]]=[list(eye),list(target),obj.data.lens]
     if obj.type!='MESH':continue
     name=obj.name;data=obj.data.name;c=owner[obj]
-    if name.startswith(('三园  水位','水线 ')) or obj.hide_render and name!='汎舟  小艇':continue
+    # Runtime valves drive the jets. Including the offline exposure here
+    # would leave a second, stationary stream behind a closed nozzle.
+    if name.startswith(('三园  水位','水线 ','辰首涌泉  水膜与飞沫')) or obj.hide_render and name!='汎舟  小艇':continue
     zone='palace'
     if data.startswith('Grove.'):zone='grove'
     elif c[:2] in ['00','08']:zone='land'
@@ -51,7 +53,10 @@ def get(seq,prop,dim=3,ty='f4'):
 def material(m):
     if not m:return [.26,.22,.13,0]
     n=m.name;col=list(m.diffuse_color[:3]);kind=0
-    if any(k in n for k in ['金箔','鎏金','铜','錾花','锻钉','金色','镀金','盘金']):kind=2
+    # 石青 and 石绿 describe mineral pigments applied to timber.
+    # Test painted members before the generic masonry and textile rules.
+    if any(k in n for k in ['金箔','鎏金','铜','錾花','锻钉','金色','镀金','盘金','沥粉贴金']):kind=2
+    elif n.startswith(('旋子  ','额枋  ','门额  群青','石绿  小木作','褪金  赭黄')):kind=7
     elif '灯纱' in n or '灯火' in n:kind=3
     elif '纱纸' in n or '绢' in n:kind=4
     elif any(k in n for k in ['琉璃','釉瓦','鱼子绿釉']):kind=11
@@ -64,7 +69,7 @@ def material(m):
     if n.startswith('仿哥釉'):kind=15
     if n.startswith('笔洗  浮清'):kind=16
     if n.startswith("洋楼  细泉积水"):kind=20
-    if 'Flora' in n and not ('Cortex' in n or 'Culm' in n):kind=1
+    if ('Flora' in n or '槐叶  双面透光' in n) and not ('Cortex' in n or 'Culm' in n):kind=1
     return [*col,kind]
 def geometry(me,objs,zone):
     co=get(me.vertices,'co')
@@ -80,7 +85,7 @@ def geometry(me,objs,zone):
     else:col=np.tile(table,(len(co),1))
     if pig and pig.domain=='POINT':
         col[:,:3]=get(pig.data,'color',4)[:,:3]
-    if zone in ('forest','region34'):
+    if zone in ('forest','region34') and not me.name.startswith('Imperial.'):
         a=col[:,1]>col[:,0]*.8
         col[a,3]=1
     if zone=='land':
@@ -117,6 +122,30 @@ def geometry(me,objs,zone):
             if norm is not None:norm=np.concatenate([norm,norm[src]])
             bits=np.uint32 if len(xyz)>65535 else np.uint16
             assert not np.ptp(byte[tri,3],axis=1).any(),me.name
+    # Gate columns, studs and tile caps mix turned faces with hard shoulders.
+    # Keep the split loop normals of the original mesh, including cap seams.
+    if zone=='gate' and any(tag in me.name for tag in ('朱扉门钉与举架','八檩卷棚歇山','局部精修  筒瓦搭接与滴水','局部精修  斗口与柱箍')):
+        corners=get(me.loop_triangles,'loops',3,'i4').ravel()
+        vectors=get(me.corner_normals,'vector')
+        np.clip(vectors,-1,1,out=vectors)
+        vectors*=127
+        # One packed key per corner. The tile overlaps alone add well over
+        # a million corners. Avoid a structured sort and its extra buffers.
+        q=np.rint(vectors,out=vectors).astype('i1').view('u1')
+        del vectors
+        keys=tri.ravel().astype('u8')
+        for axis in range(3):
+            keys<<=8
+            keys|=q[corners,axis]
+        del q,corners
+        unique,mapping=np.unique(keys,return_inverse=True)
+        del keys
+        ids=unique>>24
+        xyz=xyz[ids];byte=byte[ids]
+        norm=np.empty((len(ids),3),'u1')
+        for axis in range(3):norm[:,axis]=(unique>>(16-8*axis))&255
+        norm=norm.view('i1');tri=mapping.reshape(-1,3)
+        bits=np.uint32 if len(xyz)>65535 else np.uint16
     instances=np.array([np.array(o.matrix_world)[:3] for o in objs],'<f4')
     rec=[me.name,len(xyz),tri.size,len(objs),lo.tolist(),hi.tolist(),int(norm is not None)]
     return rec,[xyz,byte,norm,tri.astype(bits),instances]

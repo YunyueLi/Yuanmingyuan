@@ -24,3 +24,16 @@ The project imposes no additional licensing conditions on independent outputs yo
 - [Overture](research/序曲.md) and [Soundscape](sound/README.md) document the creators, files, upstream versions, and licenses for the instrument samples and field recordings. The original audio files are not included. Running the score synthesizer downloads the instrument samples at the versions specified in the code.
 - The repository does not include original historical images, modern survey base maps, traced polygons, finished maps, or terrain caches. [Terrain Data](research/西山地形.md) identifies Mapzen and the upstream elevation data sources. [OpenStreetMap](https://www.openstreetmap.org/copyright) served only as a reference for orientation. When adding maps or data, check the rights and attribution requirements for the version you use.
 - Obtain and use Blender, compilers, Python, npm, and external dependencies under their respective licenses. The project does not bundle these runtime environments.
+
+## Music and sound in the 15-shot edition
+
+[UNGETSU 雲月](https://ungetsu.net/) created [Yuanmingyuan Imperial Overture](https://suno.com/song/de126139-74cd-4006-a77a-889dd18673d1) with Suno under the name ungetsu. The web film and extended project film use an edit of the creator’s WAV at its original pitch and speed, mixed with the following sounds.
+
+- Lake waves by Dsw4, [Waves.ogg](https://commons.wikimedia.org/wiki/File:Waves.ogg), public domain. Cicadas by Ngguls, [蝉鸣.ogg](https://commons.wikimedia.org/wiki/File:蝉鸣.ogg), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Both recordings were trimmed, filtered and crossfaded.
+- Versilian Studios handbell from [VCSL](https://github.com/sgossner/VCSL) and bass drum from [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), both [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The samples were resampled and spatialised. Synthesised Foley adds bell overtones, wind, wooden gears, jets, bubbles, water drops and footsteps.
+
+The source package contains no audio files. The software licence grants no rights to the Suno track or its mixes. Publication and redistribution rights remain unverified. Check the account plan in effect when the track was created and the [applicable Suno terms](https://help.suno.com/en/articles/9601601).
+
+## Earlier 22-shot example
+
+[Recording credits](m2/audio/src/CREDITS.md) identify the guqin, xiao, erhu, orchestral instruments and environmental sources. The programming licence does not grant rights over third-party recordings. The [optional downloader](m2/audio/src/fetch.py) verifies five input digests. No samples, audio renders, or instrument-library archives are distributed here. Retain the applicable attribution and adaptation disclosures with any media you distribute.

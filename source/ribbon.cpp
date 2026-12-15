@@ -31,8 +31,16 @@ int main(int argc,char**argv){
  }
  for(int f=start;f<start+n;++f){
    if(!fread(pix.data(),pix.size(),1,stdin)||!(moves>>x0>>y0>>amp>>age))return 5;
-   float gain=fade((f+.5f)/12)*(1-.71f*fade((f-1656.f)/37))*fade((1726.f-f)/16);
-   for(int a=0;a<N;a++)pix[a]=code(16+gain*(tone[pix[a]]-16));
+   float gain=fade((f+.5f)/12)*(1-.71f*fade((f-2232.f)/37))*fade((2302.f-f)/16);
+   // Open the shadow detail of the wheelhouse, with one locked curve
+   // across the entire interior. The HUD whites and black point stay put.
+   float lift[256];
+   const bool wheel=f>=68*24&&f<72*24;
+   for(int i=0;i<256;i++){
+     const float l=sat((tone[i]-16)/219.f);
+     lift[i]=16+gain*219*(wheel?l+1.18f*l*(1-l)*(1-l)*(1-l):l);
+   }
+   for(int a=0;a<N;a++)pix[a]=code(lift[pix[a]]);
    for(int y=0;y<H;y+=2)for(int x=0;x<W;x+=2){
      int i=N+(y*W/4)+x/2,j=i+N/4,l=pix[y*W+x];
      pix[i]=code(128+gain*((pix[i]-128)*colour[l]+u[l]));

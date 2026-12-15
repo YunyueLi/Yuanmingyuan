@@ -224,8 +224,7 @@ def _roof(high):
 def _plaque():
     import os
     from inscription import face
-    paths=[os.getenv('YMY_FONT',''),'/System/Library/Fonts/STHeiti Medium.ttc',
-           'C:/Windows/Fonts/simsun.ttc','/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc']
+    paths=[os.getenv('YMY_FONT',''),'C:/Windows/Fonts/simsun.ttc','/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc']
     path=next((p for p in paths if os.path.isfile(p)),None) or face()
     if not path:raise RuntimeError('鉴碧亭额字需要中文字体，请将 YMY_FONT 设为本机繁体楷书字体文件路径。')
     m=Mesh()

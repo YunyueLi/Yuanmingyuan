@@ -7,11 +7,8 @@ if [[ ! -f "$scene" ]]; then
   print -u2 "未找到主场景 $scene"
   exit 1
 fi
-paths=( "${BLENDER_BIN:-}" "/Applications/Blender.app/Contents/MacOS/Blender" )
+paths=( "${BLENDER_BIN:-}" )
 if command -v blender >/dev/null 2>&1; then paths+=("$(command -v blender)"); fi
-while IFS= read -r app; do
-  paths+=("$app/Contents/MacOS/Blender")
-done < <(/usr/bin/mdfind "kMDItemCFBundleIdentifier == 'org.blenderfoundation.blender'" 2>/dev/null || true)
 for bin in "${paths[@]}"; do
   if [[ -x "$bin" && -f "$bin" ]]; then
     exec "$bin" --factory-startup --disable-autoexec "$scene" --python "$base/walk.py"

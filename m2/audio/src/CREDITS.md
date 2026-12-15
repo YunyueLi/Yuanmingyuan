@@ -1,0 +1,11 @@
+# 《照水》原声署名
+
+发布长片、节选或原声时请随片保留以下署名及链接。金属铃声、轮齿、喷流和水滴包含拟音。乐曲是为本片创作的现代配乐。
+
+- 古琴散音取自 RafaelCaro 的 [Guqin-open-strings.wav](https://freesound.org/people/RafaelCaro/sounds/176266/)，洞箫取自 xserra 的 [xiao-1.wav](https://freesound.org/people/xserra/sounds/161912/)。两者均由作者在 Freesound 以 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 发布。取作者页面提供的高质量 MP3 分享版，截取独立单音后重新定音、配器、滤波及混响。
+- 二胡取自伯克利音乐学院 BISA [Chinese Erhu Sample Pack](https://remix.berklee.edu/bisa-chinese-erhu/) 的 [Vibrato](https://remix.berklee.edu/bisa-chinese-erhu-oneshots-vibrato/) 单音。Yu Chun Chan 演奏，Josefina Ugarte 录音，Asher Deverna 编辑。使用 FUNtasia Audio 的 [Selene Erhu 1.0.0](https://funtasiaaudio.github.io/catalog/en/selene-erhu.html) 中重采样的 A4、E5 迟揉、常揉及强揉，调整音准、起音、运弓衔接与空间。BISA 标注为 [CC BY](https://creativecommons.org/share-your-work/cclicenses/)，未列具体版本。
+- 管弦乐、手铃、框鼓、大鼓及金属打击乐取自 Versilian Studios 的 [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) 与 [VCSL](https://github.com/sgossner/VCSL)，均为 [CC0](https://creativecommons.org/publicdomain/zero/1.0/)。湖岸浪声来自 Dsw4 的 [Waves.ogg](https://commons.wikimedia.org/wiki/File:Waves.ogg)，公有领域。蝉鸣来自 Ngguls 的 [蝉鸣.ogg](https://commons.wikimedia.org/wiki/File:蝉鸣.ogg)，CC0。
+
+## Soundtrack credits
+
+Guqin by RafaelCaro, [Guqin-open-strings.wav](https://freesound.org/people/RafaelCaro/sounds/176266/), and xiao by xserra, [xiao-1.wav](https://freesound.org/people/xserra/sounds/161912/), via Freesound under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Erhu from the [Berklee Intersectional Soundbox Archive, Chinese Erhu Sample Pack](https://remix.berklee.edu/bisa-chinese-erhu/), performed by Yu Chun Chan, recorded by Josefina Ugarte and edited by Asher Deverna. [CC BY](https://creativecommons.org/share-your-work/cclicenses/), version unspecified by BISA. [Vibrato takes](https://remix.berklee.edu/bisa-chinese-erhu-oneshots-vibrato/) resampled by FUNtasia Audio for [Selene Erhu 1.0.0](https://funtasiaaudio.github.io/catalog/en/selene-erhu.html). Single notes excerpted, retuned, shaped, orchestrated and mixed with reverb. Orchestral and percussion recordings from [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) and [VCSL](https://github.com/sgossner/VCSL), CC0. Lake waves by [Dsw4](https://commons.wikimedia.org/wiki/File:Waves.ogg), public domain. Cicadas by [Ngguls](https://commons.wikimedia.org/wiki/File:蝉鸣.ogg), CC0.

@@ -8,7 +8,7 @@
 'use strict'
 const {chromium}=require('playwright-core')
 const fs=require('node:fs')
-const exe=[process.env.CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+const exe=[process.env.CHROME,
   '/usr/bin/google-chrome','/usr/bin/chromium'].find(p=>p&&fs.existsSync(p))
 const port=Number(process.env.PORT||18760)
 

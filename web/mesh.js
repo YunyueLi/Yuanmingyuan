@@ -8,12 +8,12 @@ export const store={outskirts:[],grids:{},lists:[],boats:[],layers:{}}
 // The online tour and the offline archive share the same data files. Parse
 // the wrapper as data, validate the published digest before use, and retain
 // only the current revision of each pack. A denied cache must not block entry.
-const hashes=JSON.parse(document.body.dataset.hashes||'{}')
-const sizes=JSON.parse(document.body.dataset.weights||'{}')
+const hashes=window.gardenEdition?.hashes||JSON.parse(document.body.dataset.hashes||'{}')
+const sizes=window.gardenEdition?.weights||JSON.parse(document.body.dataset.weights||'{}')
 const storage=async()=>{
  try{return await caches.open('yuanmingyuan-geometry-v1')}catch{return null}
 }
-const memory=document.body.hasAttribute('data-hashes')?storage():null
+const memory=document.body.hasAttribute('data-stream')&&Object.keys(hashes).length?storage():null
 async function receive(key,priority,onBytes){
  const file='web/data/'+key+'.js',prefix='window.loadGarden("'+key+'","'
  const limit=sizes[key],store=await memory
@@ -32,7 +32,7 @@ async function receive(key,priority,onBytes){
    let data,n=0
    try{
     guard()
-    const response=reuse?saved:await fetch(file,{cache:pass?'reload':'force-cache',priority,signal:abort.signal})
+    const response=reuse?saved:await fetch(file+'?v='+hashes[key],{cache:pass?'reload':'force-cache',priority,signal:abort.signal})
     if(!response.ok||!response.body)throw Error('无法读取分区 '+key)
     const reader=response.body.getReader()
     data=new Uint8Array(limit)
@@ -74,7 +74,7 @@ export function pack(key,priority='auto',onBytes){
     return
   }
   const s=document.createElement('script')
-  s.src='web/data/'+key+'.js';s.async=true;s.fetchPriority=priority
+  s.src='web/data/'+key+'.js'+(hashes[key]?'?v='+hashes[key]:'');s.async=true;s.fetchPriority=priority
   s.onerror=()=>{
     s.remove();delete libs[key];delete waits[key]
     reject(Error('缺少场景分区 '+key))
@@ -182,6 +182,10 @@ export function loader(scene,tone){
     // The chime uses the same five bronze pigments as the Cycles casting.
     if(key==='region25')for(let j=3;j<pigments.length;j+=4)pigments[j]=14
     if(key==='region27'&&name.startsWith('铜兽首'))for(let j=3;j<pigments.length;j+=4)pigments[j]=14
+    // Only the metal in each casting gets the bronze response. These
+    // meshes include the stone plinth, in the same vertex colour stream.
+    if(key==='gate'&&name.startsWith('烧古铜狮'))for(let j=3;j<pigments.length;j+=4)if(pigments[j]===2)pigments[j]=14
+    if(key==='region27'&&name.startsWith('石衣'))for(let j=3;j<pigments.length;j+=4)if(pigments[j]===6)pigments[j]=21
     const dew=key==='region32'&&name.endsWith('叶上凝珠')
     const wash=key==='region33'&&name.endsWith('洗水与弯月面')
     if(key==='region32'&&!dew||key==='region37'&&/^(Peltate|Nelumbo)\.fan\./.test(name))for(let j=3;j<pigments.length;j+=4)pigments[j]=17

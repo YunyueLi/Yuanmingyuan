@@ -261,7 +261,7 @@ def tablet(name,y,z,width):
         for t in (-1,1):zd.bead(m,s*(width/2-.199),-.113,t*.251,.079)
         m.box(red2,s*.937,0,.506,.067,.074,.38)
     obj(m,name+'  金边蓝地匾',0,y,FLOOR+z,b=.003)
-    fonts=[os.getenv('YMY_FONT','')]+glob('/System/Library/AssetsV2/com_apple_MobileAsset_Font*/*/AssetData/BiauKai.ttc')+glob('/System/Library/Fonts/Supplemental/Kaiti.ttc')
+    fonts=[os.getenv('YMY_FONT','')]
     font=next(f for f in fonts if os.path.isfile(f))
     cu=bpy.data.curves.new('匾字','FONT');cu.font=bpy.data.fonts.load(font,check_existing=True)
     cu.body=name[::-1];cu.size=.571;cu.align_x='CENTER';cu.align_y='CENTER'

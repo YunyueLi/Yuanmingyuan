@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
- * 入画行游往返实测。使用已发布到本地服务的游戏、4K 影片和照片。
+ * 入画行游往返实测。使用已发布到本地服务的游戏、影片和 4K 照片。
  * NODE_PATH="$PWD/.work/web/node_modules" node web/projection.cjs
  * 可选 PORT、CHROME。独立无头浏览器，顺序执行，不写存档或测试图片到工程。
  */
@@ -8,15 +8,15 @@
 const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
-const {sample}=require('./track.cjs')
+const {sample,premiere}=require('./track.cjs')
 const base='http://127.0.0.1:'+(process.env.PORT||18760)+'/'
-const executablePath=[process.env.CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+const executablePath=[process.env.CHROME,
   '/usr/bin/google-chrome','/usr/bin/chromium'].find(p=>p&&fs.existsSync(p))
 const checks=[
   {reel:'premiere',title:'圆明园',t:1.875,id:'changchun',width:1440,height:810},
-  {reel:'premiere',title:'圆明园',t:24.25,id:'inner',width:1440,height:810},
+  {reel:'premiere',title:'圆明园',t:21.25,id:'gate',width:1440,height:810},
   {reel:'premiere',title:'圆明园',t:76.125,id:'heaven',width:1440,height:810},
-  {reel:'premiere',title:'圆明园',t:85.25,id:'shore',width:1440,height:810},
+  {reel:'premiere',title:'圆明园',t:85.25,id:'fuhai',width:1440,height:810},
   {reel:'springs',title:'听泉',t:14.42,id:'pump',width:1120,height:630},
   {reel:'film',title:'入苑',t:48.2200,id:'fountain',width:1120,height:630},
   {reel:'water',title:'水殿',t:16.7700,id:'shore',width:1260,height:540},
@@ -49,7 +49,9 @@ function camera(p){
 async function original(p,title){
  await p.waitForFunction(name=>{
   const img=document.getElementById('mainImage')
-  return img?.complete&&img.naturalWidth>=3840&&decodeURIComponent(img.src).endsWith('/'+name+'.png')
+  if(!img?.complete||img.naturalWidth!==3840)return false
+  const original=new URL(img.src),revision=window.gardenEdition?.revision
+  return decodeURIComponent(original.pathname)==='/gallery/'+name+'.png'&&!!revision&&original.search==='?v='+revision
  },title)
  assert.equal(decodeURIComponent(new URL(p.url()).hash),'#photo-'+title)
  assert.equal(await p.locator('#title').textContent(),title)
@@ -84,14 +86,19 @@ async function project(p,test){
   await p.locator('#movie').evaluate((video,time)=>{video.pause();video.currentTime=time},t)
   await p.waitForFunction(time=>movie.paused&&!movie.seeking&&movie.readyState>=2&&Math.abs(movie.currentTime-time)<.001,t)
   const paused=await p.locator('#movie').evaluate(video=>({at:video.currentTime,src:decodeURIComponent(video.currentSrc),width:video.videoWidth}))
-  assert(paused.src.includes('/'+title+'.mp4'));assert.equal(paused.width,3840)
+  assert(paused.src.includes('/'+title+'.mp4'));assert.equal(paused.width,reel==='premiere'?1920:3840)
   pixels=await screen(p)
   expected=sample(reel,t)
   assert.equal(expected.id,id)
  }else{
   await original(p,title)
   const [eye,look,lens]=await p.evaluate(name=>window.viewpoints[name],title)
-  expected={xyz:[...eye,...look],lens,mode:3,ev:test.ev??.43}
+  const shot=premiere.find(row=>row[13]?.printView?.[0]===title)
+  if(shot){
+    assert.equal(shot[8],id)
+    assert.deepEqual(shot[13].printView,[title,eye,look,lens])
+  }
+  expected={xyz:[...eye,...look],lens,mode:shot?shot[7]:3,ev:shot?shot[6]:test.ev??.43}
  }
  const [request]=await Promise.all([
   p.waitForRequest(req=>req.isNavigationRequest()&&new URL(req.url()).pathname==='/index.html'),

@@ -3,7 +3,7 @@
 from pathlib import Path
 from hashlib import sha256
 from urllib.parse import unquote
-import ast,base64,gzip,json,re,sys,struct,unicodedata,zlib
+import os,ast,base64,gzip,json,re,sys,struct,unicodedata,zlib
 root=Path(__file__).resolve().parents[1]
 def norm(s):return unicodedata.normalize('NFC',s)
 def files():
@@ -51,9 +51,11 @@ def check():
             h=f.read(128)
             assert h[4:8]==b'ftyp' and b'moov' in h,title
         print(title,len(album[key]),'镜',round(sum(p[1] for p in album[key])*24),'帧')
-    shotlist=json.loads((root/'source/premiere.json').read_text())
+    legacy=os.getenv('YMY_LEGACY_22')=='1'
+    table='.work/m2/premiere.json' if legacy else 'm2/denoise_test/premiere15.json'
+    shotlist=json.loads((root/table).read_text())
     assert [a[:2] for a in shotlist]==[a[:2] for a in album['premiereSequence']]
-    assert len(shotlist)==22 and sum(int(t[1]*24) for t in shotlist)==2160
+    assert len(shotlist)==(22 if legacy else 15) and sum(int(t[1]*24) for t in shotlist)==2160
     captions=(root/'gallery/圆明园.en.srt').read_text().strip().split('\n\n')
     def stamp(s):
         hh,mm,ss,ms=map(int,re.split('[:,]',s))

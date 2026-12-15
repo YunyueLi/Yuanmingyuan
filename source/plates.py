@@ -21,7 +21,11 @@ folder=ROOT/os.getenv('OUT','.work/plates');folder.mkdir(parents=True,exist_ok=T
 import membership
 owner=membership.index()
 cams={o.name[len('巡景  '):]:o for o in s.objects if o.name.startswith('巡景  ') and o.type=='CAMERA'}
-picks=os.getenv('PLATES',','.join(cams)).split(',')
+for key in ('06','48','20','31'):
+    obj=next((c for c in s.objects if c.type=='CAMERA' and c.name.startswith(key+' ')),None)
+    if obj is not None:
+        cams[str(int(key))]=obj
+picks=os.getenv('PLATES',','.join(k for k in cams if not k.isdigit())).split(',')
 # Each high crown links its envelope. Keep the detailed branches in the
 # ground and courtyard views. Only the two regional aerials use envelopes.
 if set(picks).issubset({'三园','京西山水'}):
@@ -100,6 +104,14 @@ sky=next(n for n in s.world.node_tree.nodes if n.type=='TEX_SKY')
 # Elevation, azimuth, solar intensity and angular diameter for the three
 # retaken plates. Keep the general sky and haze on every other camera.
 retakes={'海晏堂':(15,194,.78,1.15),'水力钟':(16,154,.87,1.46),'午马':(13,208,.72,1.34),'大水法':(17,115,.69,1.19),'正觉寺':(18,107,.69,1.71),'正觉殿':(18,135,.69,1.07),'文殊亭':(19,145,.68,1.39),'庭柏':(21,134,.77,1.12),'斜堤':(11,112,.78,1.25),'扇面湖':(21,116,.8,1.1),'东荷':(13,91,.62,1.55),'扇湖风荷':(20,72,.68,1.46),'西岸':(17,217,.79,1.52),'正大光明':(16,122,.86,1.05),'方壶胜境':(16.5,118,.87,1.16),'殿内宝座':(18.1,154,.46,1.15)}
+# Broader solar disc on the bevels of the bronze and the fine water film.
+retakes.update({
+    '叶式洗':(21,149,.81,2.1),'蕙气清阴':(22,153,.74,2.4),
+    '48':(23,149,.91,1.27),'6':(22,146,.75,1.65),'20':(23,147,.81,1.8),'31':(21,146,.84,2.1),
+    '荷心':(20,153,.82,1.22),'荷脉':(19,146,.85,1.45),'荷汀并影':(21,151,.81,1.65),'青房':(24,148,.82,1.54),
+    '檐铃':(22,145,.72,1.6),'铜铎云纹':(23,148,.89,1.9),
+    '御座团龙':(20,146,.76,1.77),'骑狮文殊':(18,145,.78,1.83),'殊像阁':(20,146,.82,1.5)
+})
 sun_base=sky.sun_intensity,sky.sun_size
 bounce=None
 if '殿内宝座' in picks:
@@ -115,7 +127,7 @@ if '殿内宝座' in picks:
 
 for name in picks:
     cam=cams[name];s.camera=cam
-    s.view_settings.exposure=cam['exposure']+(.31 if name in ('春雨轩','蕙气清阴') else 0.)
+    s.view_settings.exposure=cam.get('exposure',0.)+(.31 if name in ('春雨轩','蕙气清阴') else 0.)
     # Repeatable light direction per sequence. The shore is photographed towards low sunlight.
     sky.sun_elevation=math.radians(16 if name in ('大宫门','出入贤良','正大光明','海岳开襟','海岳湖面','汀芷','鉴碧亭') else 23)
     sky.sun_rotation=math.radians(209 if name in ('水车房','汲水轮') else 220 if name=='海晏堂' else 111 if name in ('大宫门','出入贤良','正大光明','方壶胜境','海岳开襟','海岳湖面','方一桥','引桥') else 135 if name in ('春雨轩','涧壑余清') else 72 if name in ('藤岸','杏岛木桥') else 116 if name in ('绮春园宫门','月牙河','堂内','迎晖殿') else 84 if name in ('汀芷','鉴碧亭') else 149)

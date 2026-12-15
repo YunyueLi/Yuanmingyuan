@@ -10,9 +10,9 @@ fs.mkdirSync(dest,{recursive:true})
 async function film(p){
   await p.goto(host+'gallery.html?t=0#premiere')
   await p.waitForFunction(()=>movie.readyState>=2&&!movie.seeking&&movie.paused)
-  assert.equal(await p.locator('#chapters button').count(),22)
+  assert.equal(await p.locator('#chapters button').count(),premiere.length)
   const check=await p.evaluate(()=>[movie.duration,movie.videoWidth,movie.videoHeight,document.querySelector('#editions [aria-pressed=true]').textContent])
-  assert.deepEqual(check,[90,3840,1608,'圆明园'])
+  assert.deepEqual(check,[90,1920,1080,'圆明园'])
   let start=0
   for(const [index,[name,dur]] of premiere.entries()){
     const t=start+dur/2,view=sample('premiere',t)
@@ -20,7 +20,7 @@ async function film(p){
     await p.waitForFunction(([name,t])=>movie.paused&&movie.readyState>=2&&!movie.seeking&&Math.abs(movie.currentTime-t)<.0001&&document.querySelector('#cutTitle').textContent===name,[name,t])
     assert.equal(await p.locator('#chapters [aria-current]').textContent(),name)
     assert.equal(await p.locator('#cutNumber').textContent(),String(index+1).padStart(2,'0'))
-    if([3,19].includes(index))await p.screenshot({path:dest+'cinema-'+index+'.jpg',quality:91})
+    if([3,12].includes(index))await p.screenshot({path:dest+'cinema-'+index+'.jpg',quality:91})
     console.log('verified',name,view.id,t)
     start+=dur
   }
@@ -61,8 +61,11 @@ async function film(p){
     await p.locator('#playFilm').click()
   }
   await p.waitForFunction(()=>movie.currentTime>.16&&!movie.paused)
-  await p.locator('#chapters button').nth(10).click()
-  await p.waitForFunction(()=>!movie.seeking&&movie.currentTime>=41&&movie.currentTime<44)
+  const nextChapter=10
+  const at=24*premiere.slice(0,nextChapter).reduce((sum,shot)=>sum+shot[1],0)
+  await p.locator('#chapters button').nth(nextChapter).click()
+  await p.waitForFunction(([first,last])=>!movie.seeking&&!movie.paused&&
+    movie.currentTime*24>=first&&movie.currentTime*24<last,[at,at+24*premiere[nextChapter][1]])
   await p.locator('#movie').evaluate(v=>v.pause())
   await p.locator('#editions [href="#springs"]').click()
   await p.waitForFunction(()=>movie.readyState>=2&&movie.duration===32)
@@ -96,7 +99,7 @@ async function traveller(p){
   console.log('C toggled twice. walked',b.p[1]-a.p[1], 'metres; leaked distance',c.p[1]-b.p[1])
 }
 ;(async()=>{
- const chrome=await chromium.launch({executablePath:process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--mute-audio','--enable-gpu','--ignore-gpu-blocklist']})
+ const chrome=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--mute-audio','--enable-gpu','--ignore-gpu-blocklist']})
  try{
    const p=await chrome.newPage({viewport:{width:1440,height:810}})
    const errors=[]

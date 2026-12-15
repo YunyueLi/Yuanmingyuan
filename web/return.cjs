@@ -5,7 +5,7 @@ const assert=require('node:assert/strict')
 const {chromium}=require('playwright-core')
 const base='http://127.0.0.1:'+(process.env.PORT||18760)+'/'
 async function run(){
- const b=await chromium.launch({executablePath:process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--mute-audio']})
+ const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--mute-audio']})
  try{
   const p=await b.newPage({viewport:{width:1280,height:720}}),errors=[]
   p.on('pageerror',e=>errors.push(e.message))

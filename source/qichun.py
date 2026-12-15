@@ -201,7 +201,7 @@ def inscription(text,x,y,z0,w=3.16,h=1.12):
     g.plaque(m,0,0,0,w,h)
     for s in (-1,1):m.box(auburn,s*w*.32,0,h*.5,.085,.085,.289)
     put(m,text+'  额框',x,y,z0)
-    fonts=[environ.get('YMY_FONT','')]+glob('/System/Library/AssetsV2/com_apple_MobileAsset_Font*/*/AssetData/BiauKai.ttc')+glob('/System/Library/Fonts/Supplemental/Kaiti.ttc')+glob('/System/Library/Fonts/Supplemental/Songti.ttc')
+    fonts=[environ.get('YMY_FONT','')]
     f=next((i for i in fonts if path.isfile(i)),None)
     if not f:raise ValueError('绮春园额字需要楷体或宋体。请设置 YMY_FONT。')
     cu=bpy.data.curves.new('匾字','FONT');cu.font=bpy.data.fonts.load(f,check_existing=True)

@@ -33,3 +33,30 @@ atlas/control.json
 atlas/tracing.json
 atlas/section.svg
 SHA256SUMS
+
+# Local production inputs and derived files
+*.mp3
+*.m4a
+*.fmsi
+*.log
+*.gray
+*.part
+web/edition.js
+m2/film/film/
+m2/film/print/
+m2/film/proof/
+m2/film/logs/
+m2/film/captions/
+m2/film/intermediate/
+m2/dev/lock/
+m2/release/
+m2/audio/*.json
+m2/audio/src/BISA-credit.txt
+m2/ui/frames/
+m2/ui/proof/
+m2/ui/*.json
+
+# Local camera outputs
+m2/edition/
+m2/denoise_test/src/*.blend
+m2/denoise_test/frames/

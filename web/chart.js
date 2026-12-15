@@ -22,11 +22,9 @@ export function chart(m,go,context){
  function layer(c,x,y,s,w,h,mask=false){
   c.save();c.translate(w/2,h/2);c.scale(s,s);c.translate(-x,y)
   if(mask){
-    c.lineJoin='round';c.shadowBlur=25;c.shadowColor='#090e10';c.strokeStyle='#101a1b';c.lineWidth=12/s;c.stroke(rim)
-    c.shadowBlur=0;c.lineWidth=15/s;c.strokeStyle='#d1ac7473';c.stroke(rim)
-    c.lineWidth=13/s;c.strokeStyle='#243031';c.stroke(rim)
-    c.lineWidth=6/s;c.strokeStyle='#d5b37787';c.stroke(rim)
-    c.lineWidth=4/s;c.strokeStyle='#7c4636';c.stroke(rim)
+    c.lineJoin='round';c.shadowBlur=14;c.shadowColor='#050e0f80'
+    c.lineWidth=3.4/s;c.strokeStyle='#d7b782bc';c.stroke(rim)
+    c.shadowBlur=0
     c.clip(rim)
   }
   paint(c,x,y,s,w,h,mask)
@@ -45,16 +43,16 @@ export function chart(m,go,context){
  const areas={'三园':[956,-228,1],'圆明园':[480,-177,1.055],'长春园':[1782,148,2.13],'绮春园':[1311,-656,1.87]}
  let z=1,ox=956,oy=-226,drag,markers=[],w,h,s,active,selected='三园',track,seen=new Set()
  try{seen=new Set(JSON.parse(localStorage.getItem('yuan.walked')||'[]'))}catch{}
- const hunt=$('hunt'),tag=$('dispatch'),needle=$('needle')
+ const hunt=$('hunt'),tag=$('dispatch'),needle=$('needle'),needleRange=needle.querySelector('span')
  const d0=stops.find(d=>d.id==='hallway')
  const top=['shore','gate','nine','isles','heaven','fountain','qichun','qGate','fan','temple','hall','fuhai','changchun','cascade','xing']
  const distance=d=>Math.hypot(d.view[0]-m.p.x,d.view[1]-m.p.y,d.view[2]-m.p.z)
  const range=d=>Math.round(distance(d))+' 米'
  function trackTo(d){
    track=d
+   needle.hidden=true
    hunt.hidden=!d
    if(d)hunt.querySelector('strong').textContent=d.name
-   needle.textContent=''
  }
  trackTo(seen.has('hallway')?null:d0)
  const directory=dialog.querySelector('aside')
@@ -68,7 +66,7 @@ export function chart(m,go,context){
  function identify(d){
    record.close()
    active=d;hovered=null
-   list(false);tag.classList.toggle('open',!!d)
+   list(false);tag.inert=!d;tag.classList.toggle('open',!!d)
    if(d)tag.dataset.place=d.id;else delete tag.dataset.place
    if(!d)return
    tag.querySelector('h2').textContent=d.name
@@ -84,7 +82,7 @@ export function chart(m,go,context){
  }
  $('pin').onclick=()=>{trackTo(active===track?null:active);leave();hud()}
  $('travel').onclick=()=>go(active)
- $('directory').onclick=()=>{record.close();list(!dialog.classList.contains('listing'));tag.classList.remove('open');active=null;redraw()}
+ $('directory').onclick=()=>{record.close();list(!dialog.classList.contains('listing'));tag.classList.remove('open');tag.inert=true;active=null;redraw()}
  function marker(c,x,y,d,size){
    c.save();c.translate(x,y);c.scale(size,size)
    const on=d===active||d===track||hovered===d,lit=seen.has(d.id)
@@ -119,7 +117,9 @@ export function chart(m,go,context){
    ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(0,0);ctx.lineTo(L,0);ctx.lineTo(L,-6);ctx.moveTo(L/2,-4);ctx.lineTo(L/2,0);ctx.stroke()
    ctx.fillStyle='#f3e1b9';ctx.font='14px "Songti SC",serif';ctx.fillText(dist+' 米',L*.5,-12);ctx.restore()
   }
-  const drawn=[],factor=w<680?.76:1
+  // Keep the compass, actual scale and site register clear of place-name ink.
+  const drawn=[[0,h-102,Math.min(w*.45,420),h],[w-135,h-271,w,h],[w-136,0,w,176]]
+  const factor=w<680?.76:w<1280?.92:1
   const rank=d=>d===active?-2:d===track&&s>1?-1:top.includes(d.id)?top.indexOf(d.id):30
   const [ax,ay]=point(m.p.x,m.p.y)
   const itinerary=lanes[active?.id]||lanes[m.trip?.id]
@@ -171,13 +171,16 @@ export function chart(m,go,context){
     ctx.lineTo(X-Math.sign(dx)*L,Y-Math.sign(dy)*H);ctx.stroke()
     ctx.strokeStyle=on?'#934631':'#183e38';ctx.lineWidth=.95;ctx.stroke()
     ctx.translate(X,Y)
-    const strip=new Path2D()
-    strip.moveTo(-L+3,-H);strip.lineTo(L-3,-H);strip.quadraticCurveTo(L-3,-H+3,L,-H+3)
-    strip.lineTo(L,H-3);strip.quadraticCurveTo(L-3,H-3,L-3,H)
-    strip.lineTo(-L+3,H);strip.quadraticCurveTo(-L+3,H-3,-L,H-3);strip.lineTo(-L,-H+3);strip.quadraticCurveTo(-L+3,-H+3,-L+3,-H)
-    ctx.fillStyle=on?'#8e3826':r>=top.length?'#27433dec':'#172c29ef'
-    ctx.fill(strip);ctx.strokeStyle=on?'#f8da92':'#d5ba7a';ctx.lineWidth=1;ctx.stroke(strip)
-    ctx.fillStyle=on?'#fff0be':'#fff4d5';ctx.font=font+'px mo,serif'
+    if(on){
+      ctx.fillStyle='#82382a';ctx.fillRect(-L,-H,L*2,H*2)
+      ctx.fillStyle='#fff1d6';ctx.font=font+'px mo,serif'
+    }else{
+      // A thin paper halo lets topography continue behind unselected names.
+      ctx.font='500 '+font+'px "Songti SC","Noto Serif CJK SC",serif'
+      ctx.lineJoin='round';ctx.lineWidth=4.6;ctx.strokeStyle='#faefd5dc'
+      ctx.strokeText(d.name,0,font*.334)
+      ctx.fillStyle='#102e29'
+    }
     ctx.fillText(d.name,0,font*.334);ctx.restore()
     break
    }
@@ -208,13 +211,33 @@ export function chart(m,go,context){
   if(!m.crossing)for(const d of stops)if(!d.terrain&&!seen.has(d.id)&&distance(d)<4){
     seen.add(d.id);try{localStorage.setItem('yuan.walked',JSON.stringify([...seen]))}catch{}
   }
+  let bearing=null
   if(track){
    const dist=distance(track)
    hunt.querySelector('small').textContent='距此 '+range(track)
    const a=Math.atan2(track.view[0]-p.x,track.view[1]-p.y)-m.fa
    const heading=Math.atan2(Math.sin(a),Math.cos(a))
-   needle.textContent=dist<3?'':(heading<-.85?'‹　':'')+range(track)+(heading>.85?'　›':'')
-   needle.style.left=(50+Math.max(-33,Math.min(33,heading*35)))+'%'
+   // Resolve the destination against the live camera's horizontal field of view.
+   // The dial remains north-up. An off-screen destination points to its edge.
+   needle.hidden=dist<3
+   if(dist>=3){
+     bearing=heading
+     const dx=track.view[0]-p.x,dy=track.view[1]-p.y,dz=track.view[2]-p.z+.92
+     const forward=dx*Math.sin(m.fa)+dy*Math.cos(m.fa)
+     const z=forward*Math.cos(m.fp)+dz*Math.sin(m.fp)
+     const f=.5*innerHeight/Math.tan(m.fov*Math.PI/360)
+     const right=dx*Math.cos(m.fa)-dy*Math.sin(m.fa)
+     const up=dz*Math.cos(m.fp)-forward*Math.sin(m.fp)
+     const x=z>0?f*right/z/innerWidth:Math.sign(heading)
+     const y=z>0?-f*up/z/innerHeight:0
+     const limit=innerWidth<1050?.265:.34
+     const turn=Math.abs(x)>limit?Math.sign(x)*90:y<-.32?0:y>.21?180:0
+     needle.style.left=(50+Math.max(-limit,Math.min(limit,x))*100)+'%'
+     needle.style.top=(50+Math.max(-.32,Math.min(.21,y))*100)+'%'
+     needle.style.setProperty('--turn',turn+'deg')
+     needleRange.textContent=range(track)
+   }
+   hunt.style.setProperty('--azimuth',heading+'rad')
    if(dist<2.6&&!m.crossing)trackTo(null)
   }
   mc.fillStyle='#d7cfaa';mc.fillRect(0,0,384,384)
@@ -232,16 +255,27 @@ export function chart(m,go,context){
    marker(mc,x+192,y+192,d,1.61,false);dots.push([x,y])
   }
   cursor(mc,192,192,2.6)
-  sc.clearRect(0,0,820,104);sc.textAlign='center';sc.fillStyle='#fff2d9';sc.strokeStyle='#fff2d9bb'
+  sc.clearRect(0,0,820,104);sc.textAlign='center';sc.fillStyle='#fffbec';sc.strokeStyle='#fff4dbb0';sc.lineWidth=1.6
   sc.beginPath();sc.moveTo(0,70);sc.lineTo(820,70);sc.stroke()
   const dirs=['北','东北','东','东南','南','西南','西','西北']
   let k=m.fa*36/pi
   for(let i=Math.floor(k)-19;i<=k+19;i++){
    const x=410+22*(i-k)
-   sc.fillRect(x,70,i%9===0?2:1.45,i%3===0?-13:-6)
-   if(i%9===0){sc.font='29px "Songti SC",serif';sc.fillText(dirs[(i/9%8+8)%8],x,47)}
+   sc.fillRect(x,70,i%9===0?2.55:1.7,i%3===0?-11:-5)
+   if(i%9===0){sc.font='35px "Songti SC",serif';sc.fillText(dirs[(i/9%8+8)%8],x,47)}
   }
-  sc.fillStyle='#f3d5a1';sc.beginPath();sc.moveTo(410,61);sc.lineTo(419,71);sc.lineTo(410,81);sc.lineTo(401,71);sc.closePath();sc.fill()
+  sc.fillStyle='#fff9eb';sc.fillRect(408,54,4,21)
+  // Express the target on the same five-degree scale as the heading.
+  // Outside the readable part of the scale the marker points back to it.
+  if(bearing!==null){
+    const delta=22*36*bearing/pi
+    sc.save()
+    sc.translate(410+Math.max(-301,Math.min(301,delta)),87)
+    if(Math.abs(delta)>301)sc.rotate(Math.sign(delta)*pi/2)
+    sc.fillStyle='#ffdf98';sc.beginPath()
+    sc.moveTo(0,-10);sc.lineTo(11,7);sc.lineTo(0,4);sc.lineTo(-11,7)
+    sc.closePath();sc.fill();sc.restore()
+  }
  }
  let frame=0,goal,hovered,paintFrame
  function stop(){
@@ -253,6 +287,7 @@ export function chart(m,go,context){
  function focus(x,y,v){
   const running=!!goal
   goal=[Math.max(-500,Math.min(2528,x)),Math.max(-1248,Math.min(820,y)),v]
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){[ox,oy,z]=goal;stop();redraw();return}
   if(running)return
   let t=performance.now()
   function tick(now){
@@ -314,7 +349,10 @@ export function chart(m,go,context){
  }
  function area(a){
   selected=a;identify(null);hovered=null;stop();if(s)focus(...areas[a]);else [ox,oy,z]=areas[a]
-  document.querySelectorAll('[data-area]').forEach(b=>b.classList.toggle('sel',b.dataset.area===a))
+  document.querySelectorAll('[data-area]').forEach(b=>{
+   b.classList.toggle('sel',b.dataset.area===a)
+   b.setAttribute('aria-pressed',String(b.dataset.area===a))
+  })
   document.querySelectorAll('#places [data-place]').forEach(b=>{b.hidden=a!=='三园'&&a!==stops.find(t=>t.id===b.dataset.place).region})
   redraw()
  }

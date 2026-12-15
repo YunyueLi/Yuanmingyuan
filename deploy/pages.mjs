@@ -17,6 +17,8 @@ const origin=new URL(process.env.PAGES_ORIGIN||'https://yunyueli.github.io')
 assert(origin.protocol==='https:'&&!origin.username&&!origin.password)
 const address=origin.origin+prefix
 const webBase='https://yuanmingyuan.ungetsu.net/'
+const premierePath='/gallery/圆明园.mp4'
+const premiereURL=new URL(premierePath,webBase)
 const source=readJSON(path.join(cache,'managed.json'))
 const video=readJSON(path.join(stage,'videos.json'))
 const used=new Map(),read=p=>fs.readFileSync(path.join(site,p))
@@ -28,25 +30,17 @@ const changes=(s,old,next)=>{
 }
 function transform(file,s){
  if(file==='README.md'){
+  s+='\n备用站的三维场景、照片与三部短片可离线使用。90 秒正片从展览主站在线播放。\n\nThe scene, stills and three short films work offline. The 90-second film streams from the exhibition site.\n'
   s=changes(s,'Choose **原图** to save a 3840 × 2160 PNG.','Choose **下载** to save a 2048 × 1152 WebP image.')
   s=changes(s,'照片先载入预览，选“原图”可保存 3840×2160 的 PNG。','网页照片为 2048×1152 的 WebP。选择“下载”可保存同尺寸照片。')
  }
  if(['index.html','gallery.html','README.md'].includes(file))s=changes(s,webBase,address)
+ if(file.endsWith('.html'))s=changes(s,'<body data-stream>','<body data-stream data-lite>')
  if(file==='gallery.html'){
   s=changes(s,'保存原始 4K PNG','保存 2048×1152 WebP')
   s=changes(s,'下载原图','下载 2048×1152 WebP')
   s=changes(s,'<span>原图</span>','<span>下载</span>')
   s=changes(s,'class="resolution">4K','class="resolution">2048 px')
- }
- if(file==='web/album.js'){
-  s=changes(s,"const still=id=>'gallery/'+id+'.png'","const still=id=>'preview/'+id+'.webp'")
-  s=changes(s,"const original=still(id),file='preview/'+id+'.webp'","const file=still(id)")
-  s=changes(s,"$('original').href=original","$('original').href=file")
-  s=changes(s,'-3840x2160.png','-2048x1152.webp')
-  s=changes(s,'const exact=3840/','const exact=2048/')
-  s=changes(s,/^ img\.onerror=.+$/gm," img.onerror=()=>{if(token===flight)notice('高清照片未能载入，当前显示缩略图。')}")
-  s=changes(s,/^ if\(zoom>1&&viewer\.open&&.+$/gm,'')
-  s=changes(s,"if(zoom<=1)$('large').src=file","$('large').src=file")
  }
  if(file==='web/game.js'){
   s=changes(s,/href="gallery\/([^"\n]+)\.png"/g,'href="preview/$1.webp"')
@@ -56,6 +50,12 @@ function transform(file,s){
  }
  if(file.endsWith('.js'))new vm.Script(s,{filename:file})
  assert(!s.includes(webBase))
+ if(file==='web/album.js'){
+  // The scored master stays on the exhibition server, including for the Pages viewer.
+  s=changes(s,"movie.src='gallery/'+name+'.mp4'+revision",
+    "movie.src=(premiere?"+JSON.stringify(premiereURL.href)+":'gallery/'+name+'.mp4')+revision")
+  new vm.Script(s,{filename:file})
+ }
  return Buffer.from(s)
 }
 function put(id,b){
@@ -81,11 +81,19 @@ function build(){
   const b=read(id)
   put(id,['index.html','gallery.html','web/game.js','web/album.js','README.md'].includes(id)?transform(id,b.toString('utf8')):b)
  }
+ for(const [id,data] of Object.entries(video.geometry)){
+  const b=fs.readFileSync(path.join(root,id.slice(1)))
+  assert.equal(digest(b),data.sha)
+  put(id.slice(1),b)
+ }
+ assert(video.files[premierePath])
  for(const [id,data] of Object.entries(video.files)){
+  if(id===premierePath)continue
   const b=fs.readFileSync(path.join(cache,path.basename(id)))
   assert.equal(digest(b),data.sha)
   put(id.slice(1),b)
  }
+ assert(!used.has(premierePath.slice(1)))
  put('.nojekyll',Buffer.alloc(0))
  for(const f of fs.readdirSync(target,{recursive:true,withFileTypes:true})){
   const id=path.relative(target,path.join(f.parentPath,f.name))
@@ -107,7 +115,7 @@ function build(){
 }
 async function test(){
  const {chromium}=await import('../.work/web/node_modules/playwright-core/index.mjs')
- const executablePath=[process.env.CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium'].find(n=>n&&fs.existsSync(n))
+ const executablePath=[process.env.CHROME,'/usr/bin/google-chrome','/usr/bin/chromium'].find(n=>n&&fs.existsSync(n))
  const errors=[],seen=new Set()
  const server=http.createServer((req,res)=>{
   let url
@@ -136,16 +144,22 @@ async function test(){
  try{
   browser=await chromium.launch({headless:true,executablePath,args:['--mute-audio','--disable-background-networking','--ignore-gpu-blocklist','--enable-gpu']})
   const p=await browser.newPage({viewport:{width:1280,height:720}})
-  await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():(errors.push('子路径之外的资源 '+r.request().url()),r.abort()))
+  await p.route('**/*',r=>{
+   const url=r.request().url()
+   if(url.startsWith(base)||url.split('?')[0]===premiereURL.href)return r.continue()
+   errors.push('子路径之外的资源 '+url)
+   return r.abort()
+  })
   p.on('pageerror',e=>errors.push(e.message))
-  for(const [reel,t,seconds] of [['film',22.5,62.5],['springs',17,32],['water',14,19],['premiere',770/24,90]]){
+  for(const [reel,t,seconds,h] of [['film',22.5,62.5,804],['springs',17,32,804],['water',14,19,1080],['premiere',770/24,90,1080]]){
    await p.goto(base+'gallery.html?t='+t+'#'+reel,{waitUntil:'domcontentloaded'})
    await p.waitForFunction(t=>!movie.seeking&&movie.readyState>=2&&Math.abs(movie.currentTime-t)<.05,t)
-   assert.deepEqual(await p.evaluate(()=>[movie.videoWidth,movie.duration]),[1920,seconds])
+   if(reel==='premiere')assert.equal((await p.locator('#movie').getAttribute('src')).split('?')[0],premiereURL.href)
+   assert.deepEqual(await p.evaluate(()=>[movie.videoWidth,movie.videoHeight,movie.duration]),[1920,h,seconds])
   }
   await p.goto(base+'gallery.html#photo-'+encodeURIComponent('殿内宝座'))
   await p.waitForFunction(()=>mainImage.naturalWidth===2048&&mainImage.complete)
-  assert.equal(await p.locator('#original').getAttribute('href'),'preview/殿内宝座.webp')
+  assert.equal((await p.locator('#original').getAttribute('href')).split('?')[0],'preview/殿内宝座.webp')
   const [download]=await Promise.all([p.waitForEvent('download'),p.locator('#original').click()])
   assert(download.suggestedFilename().endsWith('2048x1152.webp'))
   assert.equal(fs.statSync(await download.path()).size,used.get('preview/殿内宝座.webp'))
@@ -161,12 +175,14 @@ async function test(){
   // the visitor arrives, while the initial view remains independent of them.
   let release
   const valve=new Promise(done=>{release=done})
-  await p.route('**/web/data/region17.js',async r=>{await valve;await r.continue()})
+  await p.route('**/web/data/region17.js*',async r=>{await valve;await r.continue()})
   try{
-   await p.goto(base,{waitUntil:'domcontentloaded'})
+   await p.goto(base+'?title&traveller=0',{waitUntil:'domcontentloaded'})
    await p.waitForFunction(()=>window.garden?.ready(),null,{timeout:65000})
    assert.equal(await p.evaluate(()=>garden.m.id),'shore')
    assert(await p.evaluate(()=>Object.keys(garden.store.layers).length<45))
+   await p.locator('#enterGarden').click()
+   await p.locator('#splash').waitFor({state:'detached'})
    await p.evaluate(()=>{window.arrivalTest=garden.go('fountain')})
    await p.waitForFunction(()=>document.querySelector('#shutter').textContent.includes('海晏堂'))
    assert.equal(await p.evaluate(()=>garden.m.id),'shore')

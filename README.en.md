@@ -4,13 +4,25 @@
 
 [![Sunset over the waterfront pavilions at Pengdao Yaotai](https://yuanmingyuan.ungetsu.net/share.jpg)](https://yuanmingyuan.ungetsu.net/)
 
-[Explore the gardens](https://yuanmingyuan.ungetsu.net/)　[Mirror](https://yunyueli.github.io/Yuanmingyuan/)　[Watch the film](https://yuanmingyuan.ungetsu.net/gallery.html#premiere)　[View the gallery](https://yuanmingyuan.ungetsu.net/gallery.html)　[Download the offline tour](https://github.com/YunyueLi/Yuanmingyuan/archive/refs/heads/gh-pages.zip)
+[Explore the gardens](https://yuanmingyuan.ungetsu.net/)　[GitHub Pages](https://yunyueli.github.io/Yuanmingyuan/)　[Watch the film](https://yuanmingyuan.ungetsu.net/gallery.html#premiere)　[View the gallery](https://yuanmingyuan.ungetsu.net/gallery.html)　[UNGETSU 雲月](https://ungetsu.net/)　[Source](https://github.com/YunyueLi/Yuanmingyuan)　[Download the offline tour](https://github.com/YunyueLi/Yuanmingyuan/archive/refs/heads/gh-pages.zip)
 
 A reconstruction of Beijing’s Old Summer Palace in Blender and WebGL. The project follows the paths and waterways of **Yuanmingyuan, Changchunyuan and Qichunyuan** in the years leading up to the fire of 1860.
 
+## The 15-shot film
+
+The 90-second film opens under the eaves, crosses the water at Wanfang Anhe, passes through the Great Palace Gate and ends aboard a boat on Fuhai. Blender Cycles rendered **2,160 frames at 1920 × 1080 and 24 fps**. The 186-second project film adds 96 seconds of WebGL footage and closing credits. Its high-bitrate 4K upload editions upscale the 1080p edit to 3840 × 2160. The gallery holds **70 stills rendered individually at native 4K**. Web previews use smaller files.
+
+- [Shot list](m2/denoise_test/shotlist15.md), [camera paths](m2/denoise_test/src/optics15.py), [render entry point](m2/film/camera15.py) and [2,160 camera poses](m2/denoise_test/premiere15.json) connect the film to the browser tour. See the [camera notes](m2/denoise_test/README.md) for required inputs.
+- The [planting scripts](m2/denoise_test/src/) build the waterfront pines and willows. The browser tour uses the revised planting, menus, shadows and water rendering.
+- The web film mixes [Yuanmingyuan Imperial Overture](https://suno.com/song/de126139-74cd-4006-a77a-889dd18673d1), created by ungetsu with Suno, with field recordings and Foley. See [music and sound credits](NOTICE.en.md). The source package excludes audio, film files, original stills and baked scenes.
+
+### Earlier 22-shot example
+
+The [original workflow](m2/README.md), [22-shot camera](m2/film/optics.py), [interaction recorder](m2/ui/src/record.cjs) and [earlier score](m2/audio/src/score.py) document an earlier edit. Its shot numbers differ from those in the current film. The Great Palace Gate is shot 04 in the 15-shot edit and shot 05 in the example.
+
 ## Step into a film frame
 
-[Pause at the Great Palace Gate](https://yuanmingyuan.ungetsu.net/gallery.html?t=21#premiere). Choose **入画行游** to take control of the camera. Walk up the steps, turn around and look back across the approach. **回到影片** takes you back to the same frame. Try the same transition from one of the 70 stills in the gallery.
+[Pause at the Great Palace Gate](https://yuanmingyuan.ungetsu.net/gallery.html?t=21.25#premiere). Choose **入画行游** to take control of the camera. Walk up the steps, turn around and look back across the approach. **回到影片** takes you back to the same frame. Try the same transition from one of the 70 stills in the gallery.
 
 | [Wanfang Anhe](https://yuanmingyuan.ungetsu.net/#shore) | [Haiyantang](https://yuanmingyuan.ungetsu.net/#fountain) | [Qichunyuan Gate](https://yuanmingyuan.ungetsu.net/#qGate) |
 |:---:|:---:|:---:|
@@ -31,13 +43,13 @@ The tour currently uses Chinese labels. Use a landscape display and a desktop br
 
 ## What the evidence supports
 
-The model uses metres, with the origin at the central hall of Wanfang Anhe. Historical plans, paintings and surveys inform the placement of buildings and water. Some stretches of the three gardens contain only terrain and waterways. Evidence for particular fittings, plants and machines varies. The fountain sequences show the system in operation. Its condition in 1860 remains uncertain.
+The model uses metres, with the origin at the central hall of Wanfang Anhe. Qing plans, paintings and site surveys inform the positions of buildings and waterways. Large areas contain only terrain and water. The placement of furnishings and trees, details of the timber paintwork and the lifting machinery are partly inferred. Some courtyards beside the Great Palace Gate lack interiors. The fountain sequences show the system in operation. Its condition in 1860 remains uncertain.
 
 See [sources for individual studies](examples/HISTORY.en.md), [research notes in Chinese](research/) and [terrain documentation in Chinese](atlas/README.md). The project uses AI-assisted programming and records competing interpretations where sources disagree.
 
 ## Run locally
 
-**Full tour.** The [offline site](https://github.com/YunyueLi/Yuanmingyuan/archive/refs/heads/gh-pages.zip) includes the browser scene, four films and 70 stills. See the [offline instructions](INPUTS.en.md). The editable master scene depends on additional inputs listed there.
+**Full tour.** The [offline site](https://github.com/YunyueLi/Yuanmingyuan/archive/refs/heads/gh-pages.zip) includes the browser scene, three shorts and 70 stills. The 90-second film streams separately from the exhibition site. See the [offline instructions](INPUTS.en.md). The editable master scene depends on additional inputs listed there.
 
 **Camera and character demo.** From the repository root, run the following with Python 3.10 or newer. This small courtyard demo runs offline with the standard library.
 
@@ -72,9 +84,8 @@ Replace `bronze` with any key below. Append `--check` to validate without saving
 
 - [Scene assembly](source/build.py) combines the same modelling modules with furnishings, materials, daylight and cameras. [Plants](flora/) and [terrain](atlas/) have their own source trees.
 - [The viewer](web/main.js) connects [movement](web/motion.js), [district loading](web/districts.js), [mesh decoding](web/mesh.js), [water](web/water.js) and [optics](web/optics.js). [Local tools](tour/) cover Blender navigation and the static server.
-- Follow a shot from the [camera list](source/premiere.json) through [frame capture](web/record.cjs), [score](source/overture.py), [highlight review](source/spark.cpp) and [edit checks](source/checkfilm.py). The finished films and recordings are managed separately.
 
-Run `python3 -B tools/check.py` to verify the source hashes, Python syntax, character mesh indices and local HTTP responses. After editing, use `--skip-hashes` to skip the original hash comparison. See [build inputs](INPUTS.en.md) for full-scene tests.
+Run `python3 -B tools/check.py --static` for an offline check of the walking example or `python3 -B tools/check.py` to verify the source hashes, Python syntax, character mesh indices and local HTTP responses. After editing, use `--skip-hashes` to skip the original hash comparison. See [build inputs](INPUTS.en.md) for full-scene tests.
 
 ## Licence
 

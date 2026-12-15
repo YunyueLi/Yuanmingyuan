@@ -2,7 +2,7 @@
 import * as T from 'three'
 import {store} from './mesh.js'
 export const destinations=[
- {id:'shore',name:'万方安和',sub:'从东南岸望水殿',region:'圆明园',view:[23.45,-33.65,2.31,5.4,-18,2.78,56],mode:'fly',text:'从柳梢下隔水回望南明间。水殿三十三间连成一体，沿廊折行，四翼各自围出一片水景。'},
+ {id:'shore',name:'万方安和',sub:'从东南岸望水殿',region:'圆明园',view:[14.46,-42.6,2.12,6.61,-14.7,2.95,39],mode:'fly',text:'从柳梢下隔水回望南明间。水殿三十三间连成一体，沿廊折行，四翼各自围出一片水景。'},
  {id:'hallway',name:'南明间',sub:'万方安和书斋',region:'圆明园',view:[8.96,-20.82,2.73,8.96,-17.86,2.39,57],mode:'walk',text:'从外廊穿过敞开的隔扇。由左侧绕过座屏，再西行两间折向北，穿过假仙楼到中宇。'},
  {id:'bridge',name:'东北板桥',sub:'万方安和东岸',region:'圆明园',view:[29.68,17.92,2.58,17.92,17.92,2.64,58],mode:'walk',text:'过三孔板桥进入水殿。背向板桥，沿墙南行，可折入值房小院。三座桥的共存年代仍待考证。'},
  {id:'east',name:'值房小院',sub:'水殿东侧',region:'圆明园',view:[36.90,16.79,2.63,41.2,22.3,2.68,61],mode:'walk',text:'北房东次间设榆木茶桌，东接抱厦。值房间数据图档和估单，门路与陈设含推演。'},
@@ -336,6 +336,10 @@ export function controls(cam,canvas,onChange,tell){
   }
   const newZ=support===null?z:support+1.58
   lastX=x;lastY=y;m.id=d.id
+  // Preserve a boat from the actual paused frame, without moving the fly
+  // camera onto its centreline. null means the film shows open water.
+  m.filmBoat=d.filmBoat
+  if(d.filmBoat)m.moored={berth:new T.Vector3(...d.filmBoat),yaw:0,boatId:d.id}
   const dir=Math.atan2(a-x,b-y),tilt=Math.atan2(c-newZ,Math.hypot(a-x,b-y))
   m.yaw=m.fa=dir;m.pitch=m.fp=tilt;m.fov=m.fy=f;m.mode=d.mode;p.set(x,y,newZ)
   m.step=0;instant=true;onChange(d)
@@ -388,7 +392,7 @@ export function controls(cam,canvas,onChange,tell){
   }
   if(to!=='walk')support=null
   if(to!=='fly')m.fy=clamp(m.fy,51,68)
-  m.mode=to;m.moored=m.berthYaw=null;instant=true;onChange()
+  m.mode=to;m.moored=m.berthYaw=null;m.filmBoat=undefined;instant=true;onChange()
  }
  function animate(points,seconds,d){
   stop();m.mode='fly';m.id=d.id;onChange(d)
@@ -539,7 +543,7 @@ export function controls(cam,canvas,onChange,tell){
   cam.lookAt(p.x+Math.sin(m.fa)*Math.cos(m.fp),p.y+Math.cos(m.fa)*Math.cos(m.fp),p.z+Math.sin(m.fp))
   for(let g of store.boats){
    const mooring=m.crossing||m.moored
-   g.visible=!!mooring||m.mode==='boat'||m.id==='shore'
+   g.visible=!!mooring||m.mode==='boat'||(m.id==='shore'&&m.filmBoat===undefined)
    if(mooring){g.position.set(mooring.berth.x,mooring.berth.y,0);g.rotation.z=-mooring.yaw}
    else if(m.mode==='boat'){g.position.set(p.x,p.y,0);g.rotation.z=-m.fa}
    else{g.position.set(8.96,-28.6,0);g.rotation.z=0}

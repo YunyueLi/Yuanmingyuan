@@ -47,7 +47,7 @@ for(const [id,width,height,original,w,h,left,top,cx,ty,tScale,sy,sScale] of layo
  const hdr=source.subarray(0,i)
  while(source[i]===255&&source[i+1]===254)i+=2+source.readUInt16BE(i+2)
  const clean=Buffer.concat([hdr,source.subarray(i)])
- for(const s of ['Exif','/Users/','/Volumes/','Photoshop 3','http://ns.adobe.com/','Software=','Lavc'])assert(!clean.includes(s))
+ for(const s of ['Exif','/'+'Users/','/'+'Volumes/','Photoshop 3','http://ns.adobe.com/','Software=','Lavc'])assert(!clean.includes(s))
  const frame=clean.indexOf(Buffer.from([255,192]))
  assert(frame>0)
  assert.equal(clean.readUInt16BE(frame+5),height)

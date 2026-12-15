@@ -2,7 +2,7 @@
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
 const fs=require('node:fs')
 const base='http://127.0.0.1:'+(process.env.PORT||18760)+'/'
-const exe=[process.env.CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/chromium','/usr/bin/google-chrome'].find(p=>p&&fs.existsSync(p))
+const exe=[process.env.CHROME,'/usr/bin/chromium','/usr/bin/google-chrome'].find(p=>p&&fs.existsSync(p))
 fs.mkdirSync('.work/web',{recursive:true})
 async function run(){
  const browser=await chromium.launch({executablePath:exe,args:['--ignore-gpu-blocklist','--enable-gpu','--disable-background-timer-throttling']})
@@ -33,9 +33,9 @@ async function run(){
    if(!i){
     await shot('lotus')
     await p.click('#objDoc');await p.waitForSelector('#library[open]')
-    await p.selectOption('#volume','research/方壶胜境.md')
+    await p.click('#volume');await p.click('#volumes [data-path="research/方壶胜境.md"]')
     await shot('archive')
-    assert.equal(await p.locator('#volume option').count(),36)
+    assert.equal(await p.locator('#volumes button[aria-pressed=true]').getAttribute('data-path'),'research/方壶胜境.md')
     await p.click('#bookmark');await p.keyboard.press('Escape');await wait(300)
     assert(await p.locator('#cabinet').isVisible())
     assert(!await p.locator('#library').isVisible())

@@ -250,7 +250,7 @@ def crown(m,w,d,z,rise,cross=False):
         m.spin(gold,0,0,[(h,.43),(h+.193,.463),(h+.366,.216),(h+.59,.343),(h+.84,.221),(h+1.133,.057)],19)
 
 def plaque_text(words,x,y,z,angle,size):
-    paths=([getenv('YMY_FONT')] if getenv('YMY_FONT') else [])+glob('/System/Library/AssetsV2/com_apple_MobileAsset_Font*/*/AssetData/BiauKai.ttc')+glob('/System/Library/Fonts/Supplemental/Kaiti.ttc')+glob('/System/Library/Fonts/Supplemental/Songti.ttc')
+    paths=([getenv('YMY_FONT')] if getenv('YMY_FONT') else [])
     if not paths:raise RuntimeError('请指定本地楷体路径 YMY_FONT')
     data=bpy.data.curves.new(words,'FONT')
     data.font=bpy.data.fonts.load(paths[0],check_existing=True)

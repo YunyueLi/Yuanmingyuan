@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Mix the two archival field excerpts at picture time. Python 3, NumPy and FFmpeg."""
+"""Shared field recordings and the 19-second Water Hall film mix."""
 from pathlib import Path
 import subprocess,shutil
 import numpy as np
@@ -25,7 +25,7 @@ def envelope(cues):
         t=(sec[pick]-start)/(end-start)
         env[pick]=10**(db1/20)+(10**(db2/20)-10**(db1/20))*(.5-.5*np.cos(np.pi*t))
     return env[:,None]
-def compose(target):
+def shore():
     lap=read('lake.flac','highpass=f=115:p=2,lowpass=f=5700:p=2')
     trees=read('summer.flac','highpass=f=310:p=2,lowpass=f=4850:p=2,lowpass=f=6300:p=2')
     # Remain close to the right-hand bank in the gallery. Duck behind the screen,
@@ -34,8 +34,14 @@ def compose(target):
     air=envelope([(0,-96),(.7,-40),(2.1,-39),(4.6,-44),(6.2,-42),(8.4,-43),(9.6,-52),(11.35,-52),(12.45,-44),(14.35,-43),(16,-51),(18,-52),(19,-96)])
     mix=wet*lap+air*trees
     mix[6*rate:9*rate,0]*=1-.18*np.sin(np.arange(3*rate)*np.pi/(3*rate))**2
-    mix*=min(1,.75/np.max(abs(mix)))
-    print('Peak/RMS dBFS',20*np.log10([np.max(abs(mix)),np.mean(mix**2)**.5]))
-    target.parent.mkdir(exist_ok=True,parents=True)
-    subprocess.run([*cmd,'-y','-f','f32le','-ar',str(rate),'-ac','2','-i','-','-c:a','pcm_s24le',str(target)],input=mix.astype('<f4').tobytes(),check=True)
-if __name__=='__main__':compose(root/'.work'/'mix.wav')
+    return mix
+
+
+def compose(target):
+    """Keep the existing Blender and source/encode.py entry point."""
+    from score import render
+    render('lakeside',target)
+
+
+if __name__=='__main__':
+    compose(root/'.work'/'mix.wav')

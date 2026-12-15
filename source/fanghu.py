@@ -261,7 +261,7 @@ def sign(name,x,y,z,width=3.25,back=False):
         m.box(gold,s*(width/2-.052),-.113,0,.049,.036,.819)
         zd.bead(m,s*(width/2-.184),-.132,.008,.089)
     part(m,name+'  外額',x,y,z,pi if back else 0.)
-    paths=[os.getenv('YMY_FONT','')]+glob('/System/Library/AssetsV2/com_apple_MobileAsset_Font*/*/AssetData/BiauKai.ttc')+glob('/System/Library/Fonts/Supplemental/Kaiti.ttc')
+    paths=[os.getenv('YMY_FONT','')]
     font=next(f for f in paths if os.path.isfile(f))
     cu=bpy.data.curves.new('铜字','FONT');cu.font=bpy.data.fonts.load(font,check_existing=True)
     cu.body=name[::-1];cu.size=.587;cu.align_x='CENTER';cu.align_y='CENTER';cu.extrude=.015;cu.resolution_u=4;cu.space_character=1.08

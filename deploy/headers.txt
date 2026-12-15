@@ -14,3 +14,5 @@
   Cache-Control: public, max-age=3600
 /README.md
   Content-Type: text/plain; charset=utf-8
+/gallery/*.srt
+  Content-Type: application/x-subrip; charset=utf-8

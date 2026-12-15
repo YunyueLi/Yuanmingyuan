@@ -2,7 +2,7 @@
 // Test exact frames on both sides of cuts and the edges of each real film.
 const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
-const exe=process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const exe=process.env.CHROME||undefined
 const base='http://127.0.0.1:'+(process.env.PORT||18760)+'/gallery.html'
 async function run(){
  const browser=await chromium.launch({executablePath:exe,headless:true,args:['--mute-audio']})
@@ -10,7 +10,7 @@ async function run(){
    const p=await browser.newPage({viewport:{width:1440,height:810}})
    const errors=[]
    p.on('pageerror',e=>errors.push(e.message))
-   for(const [id,n,cut] of [['premiere',2160,108],['film',1500,108],['springs',768,96],['water',456,72]]){
+   for(const [id,n,cut] of [['premiere',2160,Math.round(require('./track.cjs').premiere[0][1]*24)],['film',1500,108],['springs',768,96],['water',456,72]]){
      await p.goto(base+'?t='+((cut-.5)/24)+'#'+id)
      await p.locator('#inspectFrames').waitFor({state:'visible'})
      async function frame(i){

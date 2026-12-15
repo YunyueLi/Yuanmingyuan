@@ -20,6 +20,10 @@ if not FF:
     from imageio_ffmpeg import get_ffmpeg_exe
     FF=get_ffmpeg_exe()
 W,H,FPS=288,120,24
+MASTER=90*FPS
+FEATURES=96*FPS
+FULL=MASTER+FEATURES
+SOCIAL=MASTER+48*FPS
 
 def decode(src,folder,threads=1):
     """Pass through the presentation order and validate timestamps before inspection."""
@@ -53,13 +57,18 @@ def decode(src,folder,threads=1):
 UI={0:'实机演示开始',57:'从影片进入园中',96:'步行',195:'暂停',228:'游线菜单',247:'行游录',
     294:'选游线',326:'选择起点',354:'出发',406:'暂停引路',420:'舆图',460:'打开目录',496:'选择南池',
     540:'船上',636:'飞行',720:'时辰',816:'行迹',840:'印记',866:'盖印',915:'回访',
-    960:'海晏堂',1056:'水车房',1091:'环看',1152:'午马',1260:'园志',1320:'摄影',
-    1402:'快门',1416:'菜单',1448:'影像志',1491:'朝暮',1535:'选片',1577:'方壶胜境',
-    1621:'照片入园',1656:'片名'}
+    960:'游览设置',1128:'关闭设置，切入晓雾',1440:'隐去界面',
+    1536:'海晏堂',1632:'水车房',1667:'环看',1728:'午马',1836:'园志',1896:'摄影',
+    1978:'快门',1992:'菜单',2024:'影像志',2067:'朝暮',2111:'选片',2153:'方壶胜境',
+    2197:'照片入园',2232:'片名'}
+# Soft changes get reference frames in the report, not cut exemptions. The
+# weather controls animate a continuous shot until the interface disappears.
+CONTROLS={984:'精细画质',1004:'行进速度',1033:'转向灵敏度',1067:'恢复默认',1094:'行游按键',
+          1182:'雨霁',1232:'晴昼',1282:'云阴',1332:'斜阳',1384:'上灯',1452:'环顾'}
 # UI pauses can include exact duplicates. They are documented, never silently
 # deleted. Playback shots and camera moves stay subject to the strict test.
-PAUSES=((0,57),(194,354),(406,420),(420,540),(720,732),(803,960),(960,1056),(1091,1112),
-        (1231,1320),(1353,1448),(1448,1542),(1564,1621))
+PAUSES=((0,57),(194,354),(406,420),(420,540),(720,732),(803,960),(960,1128),
+        (1536,1632),(1667,1688),(1807,1896),(1929,2024),(2024,2118),(2140,2197))
 def safe_num(n):
     if isinstance(n,ast.Constant) and type(n.value) in (int,float):return n.value
     if isinstance(n,ast.BinOp) and type(n.op) in (ast.Sub,ast.Add,ast.Div,ast.Mult):
@@ -73,28 +82,30 @@ def safe_num(n):
 def source_timeline():
     first={}
     n=0
-    for k,take in enumerate(json.loads((ROOT/'source/premiere.json').read_text()),1):
+    for k,take in enumerate(json.loads((ROOT/'.work/m2/premiere.json').read_text()),1):
         first[n]=f'{k:02d} {take[0]}'
         n+=round(FPS*take[1])
-    if n!=2160:raise ValueError('Main edit is no longer 90 s')
+    if n!=MASTER:raise ValueError('Main edit is no longer 90 s')
     first.update({n+k:v for k,v in UI.items()})
     tree=ast.parse((ROOT/'source/showcase.py').read_text())
     parts=next(a.value for a in tree.body if isinstance(a,ast.Assign) and getattr(a.targets[0],'id','')=='cuts')
     short=list(range(n));trims={}
     for j,pair in enumerate(parts.elts,1):
         a,b=[n+round(FPS*safe_num(t)) for t in pair.elts]
-        if not n<=a<b<=3888:raise ValueError('Invalid social trim')
+        if not n<=a<b<=FULL:raise ValueError('Invalid social trim')
         trims[len(short)]=f'X {j:02d}'
         short.extend(range(a,b))
+    if len(short)!=SOCIAL or short[-1]!=FULL-1:
+        raise ValueError('The 48 s social edit must include the final frame')
     return first,np.asarray(short),trims
 
 def timeline(mode,count):
     first,short,trims=source_timeline()
     if mode=='auto':
-        mode={2160:'master',3888:'4K',len(short):'X',1728:'features'}.get(count,'generic')
-    expected={'4K':3888,'X':len(short),'master':2160,'features':1728,'generic':count}[mode]
+        mode={MASTER:'master',FULL:'4K',len(short):'X',FEATURES:'features'}.get(count,'generic')
+    expected={'4K':FULL,'X':len(short),'master':MASTER,'features':FEATURES,'generic':count}[mode]
     if mode=='generic':return mode,expected,np.arange(count),{}
-    index=np.arange(count)+(2160 if mode=='features' else 0)
+    index=np.arange(count)+(MASTER if mode=='features' else 0)
     if mode=='X':index[:min(count,len(short))]=short[:count]
     joins={}
     for i,n in enumerate(index):
@@ -153,9 +164,9 @@ def assess(m,mode,index,joins):
         if extra:item.update(extra)
         target.append(item)
     def ui(i):
-        return mode!='generic' and any(2160+a<=index[i]<2160+b for a,b in PAUSES)
+        return mode!='generic' and any(MASTER+a<=index[i]<MASTER+b for a,b in PAUSES)
     def fade(i):
-        return mode!='generic' and (index[i]<12 or 2080<=index[i]<2174 or index[i]>=3870)
+        return mode!='generic' and (index[i]<12 or MASTER-80<=index[i]<MASTER+14 or FULL-18<=index[i]<FULL)
     dark=(means<3.9)&(peaks<40)
     for a,b in runs(dark):
         isolated=(a>0 and b<n-1 and min(means[a-1],means[b+1])>12)
@@ -173,7 +184,7 @@ def assess(m,mode,index,joins):
         length=b-first+1
         abrupt=first>=1 and b+1<n and min(diff[first],diff[b+1])>1.2
         if length<4 and not (identical and abrupt):continue
-        expected=ui(a) and ui(b)
+        expected=all(ui(k) for k in range(first,b+1))
         add(holds if expected else warnings,'ui-hold' if expected else 'freeze',first,b,
             {'length':length,'identical_thumbnail_pairs':identical})
     fast=(diff>14)
@@ -205,6 +216,29 @@ def assess(m,mode,index,joins):
 
 def dump(path,data):
     path.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n')
+
+def captions(src,total):
+    """Check the optional English sidecar on the same frame grid as the edit."""
+    path=src.with_suffix('.en.srt')
+    if not path.is_file():return None
+    def frame(stamp):
+        if not re.fullmatch(r'\d\d:[0-5]\d:[0-5]\d,\d{3}',stamp):
+            raise ValueError(f'{path.name} invalid cue time {stamp}')
+        h,m,s,ms=map(int,re.split('[:,]',stamp))
+        t=((h*60+m)*60+s)*1000+ms
+        f=round(t*FPS/1000)
+        if round(f*1000/FPS)!=t:
+            raise ValueError(f'{path.name} off-grid cue at {stamp}')
+        return f
+    cues=path.read_text(encoding='utf-8-sig').strip().split('\n\n')
+    last=0
+    for i,cue in enumerate(cues,1):
+        number,interval,text=cue.split('\n',2)
+        a,b=map(frame,interval.split(' --> '))
+        if number!=str(i) or not text.strip() or not last<=a<b<=total:
+            raise ValueError(f'{path.name} invalid subtitle {i} at {interval}')
+        last=b
+    return {'file':path.name,'count':len(cues),'end_frame_exclusive':last}
 
 def contact(frames,events,path):
     # Sample a triplet across each potential defect or expected splice. Rows
@@ -238,9 +272,13 @@ def inspect_clip(src,folder,raw,summary,mode='auto'):
     suspicious,holds,fades,motion=assess(m,mode,index,seams)
     points=[{'frame':i,'timecode':timecode(i),'master_frame':int(index[i]),
              'label':lab,'incoming_mae':round(float(m[i,2]),2)} for i,lab in seams.items()]
+    controls=[{'frame':i,'timecode':timecode(i),'master_frame':int(k),
+               'label':CONTROLS[k-MASTER]} for i,k in enumerate(index)
+              if mode!='generic' and k-MASTER in CONTROLS]
     result={**summary,'source':src.name,'profile':mode,'expected_frames':total,
             'indexing':'zero based, MM:SS:FF at 24 fps',
-            'suspicious':suspicious,'joins':points,'planned_fades':fades,
+            'english_subtitles':captions(src,total) if mode in ('master','4K','X') else None,
+            'suspicious':suspicious,'joins':points,'controls':controls,'planned_fades':fades,
             'static_interface':holds,'rapid_motion':motion,
             'limitations':'288 x 120 full-range luma review. Small highlights, chroma-only issues and fine flicker can escape detection.'}
     dump(folder/'report.json',result)
@@ -255,6 +293,7 @@ def inspect_clip(src,folder,raw,summary,mode='auto'):
         contact(samples,points[k:k+18],folder/f'joins-{k//18+1}.jpg')
     contact(samples,motion,folder/'motion.jpg')
     contact(samples,holds,folder/'holds.jpg')
+    contact(samples,controls,folder/'controls.jpg')
     print(f'{src.name}   {n}/{total} frames, {len(summary["timestamp_errors"])} PTS errors, '
           f'{len(points)} edit or UI markers, {len(suspicious)} suspects, {len(holds)} UI holds, '
           f'{len(motion)} rapid sequences',flush=True)
@@ -269,7 +308,7 @@ def pair_release(paths,out):
         raw,n=paths[mode]
         return np.memmap(raw,dtype='u1',mode='r',shape=(n,H,W))
     a=load('4K');b=load('X')
-    if len(a)!=3888 or len(b)!=len(short):return None
+    if len(a)!=FULL or len(b)!=len(short):return None
     # Compute in small chunks, never allocate a re-indexed feature-length movie.
     diffs=[]
     for i in range(0,len(short),48):
@@ -279,9 +318,12 @@ def pair_release(paths,out):
         i=int(i)
         return {'frame':i,'timecode':timecode(i),'master_frame':int(short[i]),'mae':round(diffs[i],4)}
     bad=[entry(i) for i,t in enumerate(diffs) if t>4]
+    # The social cut moves the album comparison in front of the photo mode.
+    # Locate that backward edit in the rounded map, not at a fixed timecode.
+    album=[int(i)+1 for i in np.flatnonzero(np.diff(short)<0)]
     report={'checked_frames':len(short),'luma_mae':round(float(np.mean(diffs)),4),
             'worst':entry(np.argmax(diffs)),'suspects':bad,
-            'album_seam':[entry(i) for i in range(3153,3159) if i<len(short)]}
+            'album_seam':[entry(i) for j in album for i in range(max(0,j-3),min(j+3,len(short)))]}
     dump(out/'X-vs-4K.json',report)
     contact(b,bad,out/'mapping-suspects.jpg')
     print(f'X edit map   {len(short)} frames, mean MAE {report["luma_mae"]}, '
@@ -306,6 +348,16 @@ def self_test():
     if not {('black-frame',6),('flash',13),('local-flash',20),('freeze',28)}<=got:
         raise ValueError(f'Missed injected defect {sorted(got)}')
     if not any(i==44 for kind,i in got):raise ValueError('Missed stray frame before splice')
+    # Identical pixels may persist in settings. They must still trigger a
+    # warning in the locked weather view and during the clean-camera pan.
+    held=metrics(f[28:36])
+    for offset,menu in ((41,True),(48,False),(61,False)):
+        frames=MASTER+offset*FPS+np.arange(len(held))
+        alerts,holds,_,_=assess(held,'4K',frames,{})
+        if menu:
+            if alerts or not holds:raise ValueError('Settings pause was not classified')
+        elif not any(q['kind']=='freeze' for q in alerts):
+            raise ValueError(f'Missed a frozen garden at {offset} s')
     print('Injected black, flash, local defect, freeze and extra frame recognized.',flush=True)
 
 def main():

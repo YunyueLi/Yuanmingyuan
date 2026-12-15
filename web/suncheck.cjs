@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Changing daylight, freeze, resumption and the two independent navigation modes.
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs')
-const exe=[process.env.CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/chromium','/usr/bin/google-chrome'].find(p=>p&&fs.existsSync(p))
+const exe=[process.env.CHROME,'/usr/bin/chromium','/usr/bin/google-chrome'].find(p=>p&&fs.existsSync(p))
 async function check(){
  const browser=await chromium.launch({executablePath:exe,args:['--enable-gpu','--ignore-gpu-blocklist','--mute-audio']})
  try{

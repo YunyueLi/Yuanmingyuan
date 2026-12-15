@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Run against the actual app and its packaged support fields. Screenshots are optional.
 const fs=require('node:fs'),{chromium}=require('playwright-core'),assert=require('node:assert/strict')
-const exe=process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const exe=process.env.CHROME||undefined
 async function run(){
  const browser=await chromium.launch({executablePath:exe,headless:true,args:['--enable-gpu','--disable-background-timer-throttling']})
  try{

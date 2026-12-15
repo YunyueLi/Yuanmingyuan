@@ -51,9 +51,7 @@ def spec(name):
 
 def face():
     variables=[os.environ.get('YMY_FONT','')]
-    for pattern in ('/System/Library/AssetsV2/com_apple_MobileAsset_Font*/*/AssetData/BiauKai.ttc',
-                    '/System/Library/Fonts/Supplemental/Kaiti.ttc','/System/Library/Fonts/Supplemental/Songti.ttc',
-                    'C:/Windows/Fonts/kaiu.ttf','C:/Windows/Fonts/simkai.ttf',
+    for pattern in ('C:/Windows/Fonts/kaiu.ttf','C:/Windows/Fonts/simkai.ttf',
                     '/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc'):
         variables.extend(sorted(glob.glob(pattern)))
     return next((p for p in variables if p and os.path.isfile(p)),None)

@@ -9,7 +9,7 @@ const chapters=[
  ['qGate','月河初见','月牙河','绮春园宫门','从宫门望向迎晖殿。过月牙河，转入中和堂前的小院。',[0,1,2,3,4,5]],
  ['temple','梵宇重檐','文殊亭','正觉寺','从寺前横路入山门，穿过天王殿，到正殿背后看八角亭。',[0,1,2,3,4,5]]
 ]
-const numerals='壹贰叁肆伍陆'
+const numerals='一二三四五六'
 export function walks(m,freeze,restore,excursion){
  const el=document.createElement('dialog')
  el.id='walks';el.setAttribute('aria-labelledby','walksTitle')
@@ -29,7 +29,7 @@ export function walks(m,freeze,restore,excursion){
  let i=0,j=0,ticket=0,buttons=[]
  const rows=chapters.map(([id,name],index)=>{
   const b=document.createElement('button')
-  b.innerHTML='<em>'+numerals[index]+'</em><span>'+name+'</span><small>'+Math.round(stationsFor(id).total)+' 米</small>'
+  b.innerHTML='<em>'+String(index+1).padStart(2,'0')+'</em><span>'+name+'</span><small>'+Math.round(stationsFor(id).total)+' 米</small>'
   b.onclick=()=>choose(index);$('.walkRows').appendChild(b);return b
  })
  function where(next){
@@ -67,9 +67,10 @@ export function walks(m,freeze,restore,excursion){
     image.addEventListener('animationcancel',clear,{once:true})
    }
    wall.appendChild(image)
+   if(last&&matchMedia('(prefers-reduced-motion:reduce)').matches)last.remove()
    $('.walkCaption').textContent='图　'+caption
   }
-  image.src='gallery/'+caption+'.png'
+  image.src=(document.body.hasAttribute('data-stream')?'preview/'+caption+'.webp':'gallery/'+caption+'.png')+'?v='+(window.gardenEdition?.revision||'garden19')
   buttons=items.map((mark,k)=>{
    const el=document.createElement('button')
    el.innerHTML='<i></i><span>'+marks[mark][1]+'</span>'
@@ -101,6 +102,6 @@ export function walks(m,freeze,restore,excursion){
    freeze()
    const preferred=chapters.findIndex(([id])=>id===(m.trip?.id||m.id))
    choose(preferred>=0?preferred:i)
-   el.showModal();rows[i].focus({preventScroll:true})
+   el.showModal();$('h2').tabIndex=-1;$('h2').focus({preventScroll:true})
  }
 }

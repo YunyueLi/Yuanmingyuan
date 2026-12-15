@@ -333,8 +333,7 @@ def _sign(zone,text,x,y,z,width,a=0):
     """匾框与文字单列，供 inscription.build 后续逐字校正。"""
     import os
     from inscription import face
-    paths=[os.getenv('YMY_FONT',''),'/System/Library/Fonts/STHeiti Medium.ttc',
-           '/System/Library/Fonts/STHeiti Light.ttc','C:/Windows/Fonts/simsun.ttc',
+    paths=[os.getenv('YMY_FONT',''),'C:/Windows/Fonts/simsun.ttc',
            '/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc']
     path=next((p for p in paths if os.path.isfile(p)),None) or face()
     if not path:raise RuntimeError('蓬岛瑶台额字需要中文字体，请将 YMY_FONT 设为本机繁体楷书字体文件路径。')

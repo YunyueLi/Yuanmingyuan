@@ -22,3 +22,16 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 - 音色及环境录音的具体作者、文件、上游版本和许可见 [序曲](research/序曲.md) 与 [声景](sound/README.md)。没有附带原始音频。运行配乐合成器会按代码列出的版本下载音色。
 - 史料原图、现代测绘底图、描摹多边形、地图成图和地形缓存均不随仓库分发。[地形资料](research/西山地形.md)记录 Mapzen 及上游高程数据来源。[OpenStreetMap](https://www.openstreetmap.org/copyright) 仅用于方位参照。引入实际地图或数据时按所选版本确认权利及署名。
 - Blender、编译器、Python、npm 和外部依赖分别依照各自的许可获取和使用。项目没有打包这些运行环境。
+
+## 十五镜正片与项目介绍的配乐和拟音
+
+[UNGETSU 雲月](https://ungetsu.net/) 以 ungetsu 名义使用 Suno 创作 [Yuanmingyuan Imperial Overture](https://suno.com/song/de126139-74cd-4006-a77a-889dd18673d1)。网页正片与项目介绍使用作者提供的 WAV，按原速、原调剪辑，叠加以下录音与拟音。
+
+- 湖浪取自 Dsw4 的 [Waves.ogg](https://commons.wikimedia.org/wiki/File:Waves.ogg)，属公有领域。蝉鸣取自 Ngguls 的 [蝉鸣.ogg](https://commons.wikimedia.org/wiki/File:蝉鸣.ogg)，按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供。两段录音经剪辑、滤波、交叉淡化。
+- 手铃来自 Versilian Studios 的 [VCSL](https://github.com/sgossner/VCSL)，大鼓来自 [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE)，均按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供，经变速和空间处理。檐铃泛音、微风、木轮齿、喷流、气泡、水滴与脚步为合成拟音。
+
+源码包不含音频文件。程序许可不涵盖 Suno 原曲与混音。公开发行与再分发授权尚未核实，使用前应核对创作时的账户方案与[适用条款](https://help.suno.com/en/articles/9601601)。
+
+## 早期 22 镜制作示例
+
+[实录音源署名](m2/audio/src/CREDITS.md)列明古琴、洞箫、二胡、管弦乐和环境声的来源、许可及改编情况。外部录音按各自许可使用。[可选下载脚本](m2/audio/src/fetch.py)会校对五项输入的摘要。源码包不分发采样、音频母带或乐器库压缩包。发布音视频时应保留相关署名和改编说明。

@@ -224,7 +224,7 @@ def brush():
 
 def writing():
     # A reading copy, not an attempt to reproduce an imperial facsimile.
-    candidates=[environ.get('YMY_FONT','')]+glob('/System/Library/AssetsV2/com_apple_MobileAsset_Font*/*/AssetData/BiauKai.ttc')+glob('/System/Library/Fonts/Supplemental/Kaiti.ttc')+glob('/System/Library/Fonts/Supplemental/Songti.ttc')
+    candidates=[environ.get('YMY_FONT','')]
     face=next((a for a in candidates if path.isfile(a)),None)
     if not face:raise ValueError('请将 YMY_FONT 指向可读的中文楷书字体。')
     font=bpy.data.fonts.load(face,check_existing=True)

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Build the local photo index after rendering. No Blender or Python packages required on macOS."""
 import ast
+import os
 import json
 import pathlib
 import shutil
@@ -50,6 +51,21 @@ def main():
     for key,view in manifest.get('plates',{}).items():
         positions.setdefault(key,view)
         lenses.setdefault(key,view[-1])
+    table = '.work/m2/premiere.json' if os.getenv('YMY_LEGACY_22')=='1' else 'm2/denoise_test/premiere15.json'
+    premiere=json.loads((ROOT/table).read_text(encoding='utf8'))
+    for take in premiere:
+        if len(take)>13 and 'plate' in take[13]:
+            key,eye,aim,lens=take[13]['plate']
+            positions[key]=[eye,aim,lens]
+            lenses[key]=lens
+        for still in (take[13].get('companionPlates',[]) if len(take)>13 else []):
+            key,eye,aim,lens=still['plate']
+            positions[key]=[eye,aim,lens]
+            lenses[key]=lens
+        if len(take)>13 and 'printView' in take[13]:
+            key,eye,aim,lens=take[13]['printView']
+            positions[key]=[eye,aim,lens]
+            lenses[key]=lens
     records={}
     for p in sorted(GALLERY.glob('*.png')):
         if not available(p):
@@ -67,7 +83,6 @@ def main():
     data+='window.lakeSequence='+json.dumps([s[:2] for s in lake],ensure_ascii=False,separators=(',',':'))+';\n'
     spring=json.loads((ROOT/'source/springs.json').read_text(encoding='utf8'))
     data+='window.springSequence='+json.dumps([s[:2] for s in spring],ensure_ascii=False,separators=(',',':'))+';\n'
-    premiere=json.loads((ROOT/'source/premiere.json').read_text(encoding='utf8'))
     data+='window.premiereSequence='+json.dumps([s[:2] for s in premiere],ensure_ascii=False,separators=(',',':'))+';\n'
     temp=OUT/'index.tmp.js'
     temp.write_text(data,encoding='utf8')

@@ -7,7 +7,7 @@ from PIL import Image, ImageFont, ImageFilter, ImageDraw
 base=Path(__file__).resolve().parents[1]
 work=base/'.work/premiere'
 ink=base/'web/ink.ttf'
-song=os.getenv('YMY_SERIF','/System/Library/Fonts/Supplemental/Songti.ttc')
+song=os.getenv('YMY_SERIF') or os.getenv('YMY_FONT')
 def font(size,bold=False):
     return ImageFont.truetype(str(song),size,index=(1 if bold else 6) if str(song).endswith('Songti.ttc') else 0)
 def line(draw,text,f,x,y,tracking,center=True):

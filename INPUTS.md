@@ -10,9 +10,11 @@
 python3 -B tools/offline.py ./out/Yuanmingyuan-gh-pages
 ```
 
-网页分支含压缩后的游览数据、横版影片和 2048 像素照片。运行时不需要下载其他素材。照片和影片为展览用途，许可范围见 [NOTICE.md](NOTICE.md)。源码和烘焙场景均可独立更新。只需测试绘制和行走时，也可直接在主分支运行 `python3 -B preview.py`。
+网页分支含压缩后的游览数据、横版影片和 2048 像素照片。场景与三部短片可离线浏览。90 秒正片需要连接到展览主站，影片和配乐未打包进仓库。照片和影片为展览用途，许可范围见 [NOTICE.md](NOTICE.md)。源码和烘焙场景均可独立更新。只需测试绘制和行走时，也可直接在主分支运行 `python3 -B preview.py`。
 
 ## 全站前端与运行资源
+
+正片共 15 镜。运行 `python3 -B m2/denoise_test/src/optics15.py` 可核对 2,160 帧的机位与焦点。网页默认读取 `m2/denoise_test/premiere15.json`。在全套照片和场景数据备齐后，`python3 -B source/gallery.py` 会按同一镜表生成章节与取景索引。详见[摄影与植被说明](m2/denoise_test/README.md)。
 
 `sh web/build.sh` 使用 Python 生成角色和研究笔记索引，首次通过 npm 安装固定版本的 esbuild、Three.js、playwright-core，生成 web/game.js。源码树可完成此步。独立打开整园还需要下列外部资源，缺少时请使用示例。
 
@@ -32,7 +34,13 @@ python3 -B tools/offline.py ./out/Yuanmingyuan-gh-pages
 
 以下命令仅适用于输入齐备的工作目录。YMY_FONT 指向具备所需繁体字形且权利明确的字库。录音与音色要求见 [声景](sound/README.md) 和 [序曲](research/序曲.md)。
 
+### 早期 22 镜示例
+
+请在独立工作目录中运行，回到 15 镜版前用 `unset YMY_LEGACY_22` 取消旧版设置。重建前请先阅读 [M2 制作说明](m2/README.md)。以下命令依赖自行取得授权的资料。完整站点另需 FLAC 母带、图册、影片、地形数据与字体。
+
 ```sh
+export YMY_LEGACY_22=1
+python3 -B m2/film/timeline.py
 python3 -B atlas/survey.py
 python3 -B atlas/verify.py
 python3 -B source/ambience.py

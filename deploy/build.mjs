@@ -2,7 +2,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import assert from 'node:assert/strict'
-import {root,cache,site,stage,media,digest,write,readJSON,signature} from './media.mjs'
+import {root,cache,site,stage,media,digest,write,readJSON,signature,inspectMaster} from './media.mjs'
+import {edition,script} from './edition.mjs'
 import {photos,cleanJPG,cleanPNG} from './images.mjs'
 
 process.chdir(root)
@@ -20,24 +21,16 @@ function fix(s,from,to){
  assert(r!==s,'网页结构已变化，请检查 '+String(from))
  return r
 }
-function album(s){
- // Keep the PNG download and upgrade the full screen image on first zoom.
- s=fix(s,'const file=still(id),',"const original=still(id),file='preview/'+id+'.webp',")
- s=fix(s,"$('original').href=file","$('original').href=original")
- s=fix(s,"$('large').src=$('mainImage').src=file","$('mainImage').src=file\n  if(zoom<=1)$('large').src=file")
- s=fix(s,"img.onerror=()=>{if(token===flight)notice(", "img.onerror=()=>{if(token!==flight)return;if(!img.src.endsWith('.png')){img.onload=()=>{if(token===flight)$('large').src=$('mainImage').src=original,$('mainImage').style.opacity=1};img.src=original;return}notice(")
- s=fix(s,"zoom=next;transform()", "zoom=next;transform()\n if(zoom>1&&viewer.open&&$('large').getAttribute('src')!==still(records[active][0]))$('large').src=still(records[active][0])")
- return s
-}
+if(!demo)inspectMaster('gallery/圆明园.mp4')
+const game=bytes('web/game.js')
+assert(game.includes('gardenEdition')&&game.includes('data-grade')&&game.includes('enterGarden'),
+ '行游脚本仍为旧版，请先重新生成 web/game.js')
+const info=edition()
+const manifest={complete:!demo,revision:info.revision,files:{},geometry:{},photos:{}},chunk=8*1024*1024
 function page(s,id){
- if(id==='index.html'){
-  const weights=Object.fromEntries(fs.readdirSync('web/data').filter(n=>/^[a-z0-9_]+\.js$/.test(n))
-    .map(n=>[n.slice(0,-3),fs.statSync('web/data/'+n).size]))
-  const hashes=Object.fromEntries(Object.keys(weights).map(k=>[k,digest(bytes('web/data/'+k+'.js'))]))
-  s=fix(s,'<body>',"<body data-stream data-weights='"+JSON.stringify(weights)+"' data-hashes='"+JSON.stringify(hashes)+"'>")
- }
+ s=fix(s,'<body>','<body data-stream>')
+ s=fix(s,/\?v=garden\d+/g,'?v='+info.revision)
  if(id==='gallery.html'){
-  s=fix(s,/(id="specData".+?class="resolution">)4K/,'$11920 px')
   s=fix(s,'title="保存影片" aria-label="保存影片"','title="保存网页版影片" aria-label="保存网页版影片"')
  }
  const title=id==='index.html'?'圆明园三园数字复原计划':'圆明三园影像志'
@@ -52,7 +45,7 @@ function put(id,src=id,convert){
  assert(!kept.has(id),'重复文件 '+id)
  kept.add(id)
  const file=publicFile(id)
- const key=typeof src==='string'?policy+signature(src):digest(src)
+ const key=typeof src==='string'?policy+signature(src)+(id.endsWith('.html')?info.revision:''):digest(src)
  if(old[id]?.key===key&&fs.existsSync(file)&&old[id].file===signature(file)){
   stamp[id]=old[id]
   return
@@ -60,24 +53,23 @@ function put(id,src=id,convert){
  let data=typeof src==='string'?bytes(src):src
  if(convert)data=convert(data)
  assert(data.length>0&&data.length<=25*1024*1024,id+' 文件体积异常')
- if(typeof src==='string')assert.equal(policy+signature(src),key,'重建时源文件发生变化，请重试')
+ if(typeof src==='string')assert.equal(policy+signature(src)+(id.endsWith('.html')?info.revision:''),key,'重建时源文件发生变化，请重试')
  write(file,data)
  stamp[id]={key,file:signature(file)}
 }
 fs.mkdirSync(site,{recursive:true})
-photos(kept)
+photos(kept,(name,buf)=>{manifest.photos[name]=segments(buf,digest(buf))})
 const films=media(demo?['听泉','水殿']:[])
 for(const id of ['index.html','gallery.html'])put(id,id,b=>page(text(b),id))
-for(const id of ['web/album.css','web/garden.css','web/landscape.css','web/walks.css','web/imprint.css','web/brush.svg','web/ink.ttf',
+put('web/edition.js',Buffer.from(script(info)))
+for(const id of ['web/album.js','web/game.js','web/gauge.js','web/album.css','web/garden.css','web/landscape.css','web/walks.css','web/imprint.css','web/brush.svg','web/ink.ttf',
  'web/FONT-LICENSE.txt','web/THREE-LICENSE.txt','web/surfaces.js','web/daylight.js','web/plates/index.js',
- 'atlas/section.svg','sound/lake.flac','sound/summer.flac','gallery/圆明园.en.srt'])put(id)
+ 'atlas/section.svg','sound/lake.flac','sound/summer.flac','gallery/圆明园.zh.srt','gallery/圆明园.en.srt'])put(id)
 put('README.md','deploy/visitor.md')
 put('_headers','deploy/headers.txt')
 put('atlas/guide.png','atlas/guide.png',cleanPNG)
 put('gallery/圆明园封面.jpg','gallery/圆明园封面.jpg',cleanJPG)
 put('share.jpg','发布/封面/圆明园封面横版1.91比1.jpg',cleanJPG)
-put('web/album.js','web/album.js',b=>album(text(b)))
-put('web/game.js','web/game.js',b=>fix(text(b),/\.src="gallery\/"\+([\w$]+)\+"\.png"/,'.src="preview/"+$1+".webp"'))
 for(const id of [...Object.keys(photoKeys),'film','water','springs']){
  assert(/^[\p{L}\d-]+$/u.test(id))
  const file='web/plates/'+id+'.jpg'
@@ -86,19 +78,29 @@ for(const id of [...Object.keys(photoKeys),'film','water','springs']){
 const parts=['axis','base','beds','boat','forest','gate','grove','hall','inside','land','life','palace','world','walk',
  ...['fan','fanghu','isle','jade','moon','nine','qichun','temple','west','xing'].map(n=>'walk_'+n),
  ...Array.from({length:23},(_,i)=>'region'+(i+15))]
-for(const id of parts)put('web/data/'+id+'.js')
-assert.deepEqual(fs.readdirSync('web/data').filter(f=>f.endsWith('.js')&&!f.startsWith('.')).sort(),parts.map(k=>k+'.js').sort(),'请检查有变动的网页场景分区')
-const manifest={complete:!demo,files:{}},chunk=8*1024*1024
-for(const film of films){
- const b=bytes(path.join(cache,film.name+'.mp4'))
- assert.equal(digest(b),film.sha)
+function segments(b,sha){
+ assert.equal(digest(b),sha)
  const list=[]
  for(let start=0;start<b.length;start+=chunk){
   const part=b.subarray(start,start+chunk),id='segments/'+digest(part)+'.bin'
   if(!kept.has(id))put(id,part)
   list.push('/'+id)
  }
- manifest.files['/gallery/'+film.name+'.mp4']={size:b.length,chunk,list,sha:film.sha}
+ return {size:b.length,chunk,list,sha}
+}
+for(const key of parts){
+ const id='web/data/'+key+'.js'
+ if(info.weights[key]>25*1024*1024){
+   manifest.geometry['/'+id]=segments(bytes(id),info.hashes[key])
+ }else{
+   put(id)
+   assert.equal(digest(bytes(publicFile(id))),info.hashes[key],id+' 已变更，请重试')
+ }
+}
+assert.deepEqual(Object.keys(info.weights).sort(),parts.slice().sort(),'请检查有变动的网页场景分区')
+for(const film of films){
+ const b=bytes(path.join(cache,film.name+'.mp4'))
+ manifest.files['/gallery/'+film.name+'.mp4']=segments(b,film.sha)
 }
 // Only remove previous managed outputs. Unknown additions always prevent publication.
 const members=path.join(cache,'managed.json'),previous=new Set(readJSON(members)||[])

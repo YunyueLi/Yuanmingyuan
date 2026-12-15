@@ -501,7 +501,7 @@ def monument():
     x,y=MONUMENT;z=1.301
     o=place(m.finish(COL,'西湖  御制前湖诗昆仑石'),x,y,z,-pi/2)
     o['依据']='《大宫门区历史文脉调查研究》图 4-15、4-16。碑址、尺寸与海水纹为推定。'
-    paths=([os.getenv('YMY_FONT')] if os.getenv('YMY_FONT') else [])+glob.glob('/System/Library/AssetsV2/com_apple_MobileAsset_Font*/*/AssetData/BiauKai.ttc')+glob.glob('/System/Library/Fonts/Supplemental/Kaiti.ttc')+glob.glob('/System/Library/Fonts/Supplemental/Songti.ttc')
+    paths=([os.getenv('YMY_FONT')] if os.getenv('YMY_FONT') else [])
     if not paths:return
     # An excerpt only. No attempt to pass a modern transcription off as the
     # original hand. The optional inscription is real editable letter geometry.

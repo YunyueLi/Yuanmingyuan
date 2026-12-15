@@ -12,11 +12,13 @@ Download the [website archive](https://github.com/YunyueLi/Yuanmingyuan/archive/
 python3 -B tools/offline.py ./out/Yuanmingyuan-gh-pages
 ```
 
-The `gh-pages` branch includes compressed scene data, landscape-format films and photographs 2,048 pixels wide. The tour runs without downloading any additional assets. The photographs and films are provided for exhibition. See the [licensing notices](NOTICE.en.md) for permitted uses.
+The `gh-pages` branch includes compressed scene data, landscape-format films and photographs 2,048 pixels wide. The tour and three shorts work offline. The 90-second film and its score stream from the exhibition site and are not in the archive. The photographs and films are provided for exhibition. See the [licensing notices](NOTICE.en.md) for permitted uses.
 
 You can update the source code and the baked scene independently. To test just the rendering and walking controls, run `python3 -B preview.py` directly from the main branch.
 
 ## Build the web app and supply runtime assets
+
+Run `python3 -B m2/denoise_test/src/optics15.py` to verify the camera position, target and focus at all 2,160 frames. The web build uses `m2/denoise_test/premiere15.json` by default. Once the full photo collection and scene data are available, run `python3 -B source/gallery.py` to create the corresponding chapter and viewpoint index. See the [camera and planting notes](m2/denoise_test/README.md).
 
 Run `sh web/build.sh` to build `web/game.js`. The script uses Python to generate the character and index the research notes. On the first run, it uses npm to install pinned versions of esbuild, Three.js and playwright-core.
 
@@ -43,7 +45,13 @@ Place the aligned images in `atlas/.work` using the filenames specified in `surv
 
 Run the commands below only in a working directory with all inputs in place. Choose a font that covers the required Traditional Chinese glyphs and confirm you have permission to use it. Set `YMY_FONT` to the path of that font file. See the [soundscape notes](sound/README.md) and the [overture notes](research/序曲.md) for the recordings and instrument samples you will need.
 
+### Earlier 22-shot example
+
+Run the following commands in a separate working copy. Run `unset YMY_LEGACY_22` before returning to the 15-shot edition. Read [M2 production notes](m2/README.md) before building. The commands below assume separately cleared inputs. Supply the FLAC master, gallery photographs, movies, generated maps and fonts before attempting a full local tour.
+
 ```sh
+export YMY_LEGACY_22=1
+python3 -B m2/film/timeline.py
 python3 -B atlas/survey.py
 python3 -B atlas/verify.py
 python3 -B source/ambience.py

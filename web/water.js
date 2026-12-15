@@ -116,7 +116,7 @@ export function pond(s,tone,preference,grids){
    #include <colorspace_fragment>
   }`
  }
- const film=new URLSearchParams(location.search).has('negative')
+ const film=window.__gardenFilm?.width===1920||window.__gardenFilm?.width===3840||new URLSearchParams(location.search).has('negative')
  const width=film?2048:preference==='high'?1728:1280
  // Planes are constructed from the contours that generated the Blender coping.
  // Render other planes only in the primary camera, never in one another.
@@ -215,7 +215,7 @@ export function pond(s,tone,preference,grids){
     }
     const use=q.z===0||(!economy&&z<93&&Math.abs(y-510)<92&&(q.z>8?Math.abs(x-1694)<55:Math.abs(x-1708)<167))
     q.u.phase.value=t;q.u.farLake.value=economy?1:T.MathUtils.smoothstep(z,78,178)
-    if(moved||settle)q.refresh()
+    if(moved||settle||film)q.refresh()
     q.mesh.visible=use&&z>q.z+.005
   }
   if(quality)preference=quality

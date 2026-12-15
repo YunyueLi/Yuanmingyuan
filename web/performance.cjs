@@ -2,7 +2,7 @@
 // Exercise the actual rAF loop while turning, after the initial shader compile.
 const {chromium}=require('playwright-core')
 const fs=require('node:fs')
-const exe=[process.env.CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/chromium','/usr/bin/google-chrome'].find(p=>p&&fs.existsSync(p))
+const exe=[process.env.CHROME,'/usr/bin/chromium','/usr/bin/google-chrome'].find(p=>p&&fs.existsSync(p))
 async function run(){
  const browser=await chromium.launch({executablePath:exe,headless:true,args:['--disable-background-timer-throttling','--enable-gpu']})
  try{
